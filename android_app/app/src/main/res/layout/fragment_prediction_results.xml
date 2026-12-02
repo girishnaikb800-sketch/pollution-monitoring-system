@@ -1,0 +1,1044 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#E1F3FD">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_prediction_results"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingBottom="84dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="24dp">
+
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <!-- 1. TOP HEADER (NATIVE VECTOR & TEXT COMPONENTS)                   -->
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp">
+
+                <!-- Back Arrow Button -->
+                <FrameLayout
+                    android:id="@+id/btn_back_results"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:background="@drawable/bg_circle_button"
+                    android:elevation="3dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_back_arrow"
+                        app:tint="#0B2046"
+                        android:contentDescription="Back" />
+                </FrameLayout>
+
+                <!-- Center Title & Subtitle -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="AQI Prediction Results"
+                        android:textColor="#0B2046"
+                        android:textSize="20sp"
+                        android:fontFamily="sans-serif-black" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="Based on 5 Years of Bengaluru Data\nusing Random Forest"
+                        android:textColor="#334155"
+                        android:textSize="12sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+
+                <!-- Top Right Leaves Decoration -->
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/ic_leaves_top"
+                    android:contentDescription="@null" />
+            </RelativeLayout>
+
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <!-- 2. NEXT 4 DAYS AQI FORECAST CARD (REAL DATA & DYNAMIC PILLS)     -->
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_forecast_next4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="3dp"
+                app:strokeWidth="1.5dp"
+                app:strokeColor="#BAE6FD"
+                android:layout_marginBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Header Bar -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_card_header_blue"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="14dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:src="@drawable/ic_calendar_white"
+                            android:contentDescription="@null" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Next 4 Days AQI Forecast"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:fontFamily="sans-serif-bold" />
+                    </LinearLayout>
+
+                    <!-- 4 Columns Container -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingVertical="12dp"
+                        android:paddingHorizontal="6dp"
+                        android:baselineAligned="false">
+
+                        <!-- Day 1 -->
+                        <LinearLayout
+                            android:id="@+id/col_forecast_day1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_day1_date"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="--"
+                                android:textColor="#475569"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif-medium" />
+
+                            <TextView
+                                android:id="@+id/tv_day1_aqi"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginVertical="3dp"
+                                android:text="--"
+                                android:textColor="#0B2046"
+                                android:textSize="23sp"
+                                android:fontFamily="sans-serif-black" />
+
+                            <LinearLayout
+                                android:id="@+id/badge_day1"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_badge_good"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="3dp">
+
+                                <ImageView
+                                    android:id="@+id/iv_day1_leaf"
+                                    android:layout_width="10dp"
+                                    android:layout_height="10dp"
+                                    android:src="@drawable/ic_leaf_small"
+                                    app:tint="#16A34A" />
+
+                                <TextView
+                                    android:id="@+id/tv_day1_category"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="4dp"
+                                    android:text="Good"
+                                    android:textColor="#16A34A"
+                                    android:textSize="10.5sp"
+                                    android:fontFamily="sans-serif-bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Vertical Divider 1 -->
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="64dp"
+                            android:background="#E2E8F0"
+                            android:layout_gravity="center_vertical" />
+
+                        <!-- Day 2 -->
+                        <LinearLayout
+                            android:id="@+id/col_forecast_day2"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_day2_date"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="--"
+                                android:textColor="#475569"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif-medium" />
+
+                            <TextView
+                                android:id="@+id/tv_day2_aqi"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginVertical="3dp"
+                                android:text="--"
+                                android:textColor="#0B2046"
+                                android:textSize="23sp"
+                                android:fontFamily="sans-serif-black" />
+
+                            <LinearLayout
+                                android:id="@+id/badge_day2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_badge_satisfactory"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="3dp">
+
+                                <ImageView
+                                    android:id="@+id/iv_day2_leaf"
+                                    android:layout_width="10dp"
+                                    android:layout_height="10dp"
+                                    android:src="@drawable/ic_leaf_small"
+                                    app:tint="#CA8A04" />
+
+                                <TextView
+                                    android:id="@+id/tv_day2_category"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="4dp"
+                                    android:text="Satisfactory"
+                                    android:textColor="#CA8A04"
+                                    android:textSize="10.5sp"
+                                    android:fontFamily="sans-serif-bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Vertical Divider 2 -->
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="64dp"
+                            android:background="#E2E8F0"
+                            android:layout_gravity="center_vertical" />
+
+                        <!-- Day 3 -->
+                        <LinearLayout
+                            android:id="@+id/col_forecast_day3"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_day3_date"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="--"
+                                android:textColor="#475569"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif-medium" />
+
+                            <TextView
+                                android:id="@+id/tv_day3_aqi"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginVertical="3dp"
+                                android:text="--"
+                                android:textColor="#0B2046"
+                                android:textSize="23sp"
+                                android:fontFamily="sans-serif-black" />
+
+                            <LinearLayout
+                                android:id="@+id/badge_day3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_badge_satisfactory"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="3dp">
+
+                                <ImageView
+                                    android:id="@+id/iv_day3_leaf"
+                                    android:layout_width="10dp"
+                                    android:layout_height="10dp"
+                                    android:src="@drawable/ic_leaf_small"
+                                    app:tint="#CA8A04" />
+
+                                <TextView
+                                    android:id="@+id/tv_day3_category"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="4dp"
+                                    android:text="Satisfactory"
+                                    android:textColor="#CA8A04"
+                                    android:textSize="10.5sp"
+                                    android:fontFamily="sans-serif-bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- Vertical Divider 3 -->
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="64dp"
+                            android:background="#E2E8F0"
+                            android:layout_gravity="center_vertical" />
+
+                        <!-- Day 4 -->
+                        <LinearLayout
+                            android:id="@+id/col_forecast_day4"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_day4_date"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="--"
+                                android:textColor="#475569"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif-medium" />
+
+                            <TextView
+                                android:id="@+id/tv_day4_aqi"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginVertical="3dp"
+                                android:text="--"
+                                android:textColor="#0B2046"
+                                android:textSize="23sp"
+                                android:fontFamily="sans-serif-black" />
+
+                            <LinearLayout
+                                android:id="@+id/badge_day4"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_badge_moderate"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="3dp">
+
+                                <ImageView
+                                    android:id="@+id/iv_day4_leaf"
+                                    android:layout_width="10dp"
+                                    android:layout_height="10dp"
+                                    android:src="@drawable/ic_leaf_small"
+                                    app:tint="#EA580C" />
+
+                                <TextView
+                                    android:id="@+id/tv_day4_category"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="4dp"
+                                    android:text="Moderate"
+                                    android:textColor="#EA580C"
+                                    android:textSize="10.5sp"
+                                    android:fontFamily="sans-serif-bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <!-- 3. SECTION 2: SIDE-BY-SIDE REAL CHARTS (PIE CHART & HISTOGRAM)    -->
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="12dp">
+
+                <!-- ── LEFT: REAL PROGRAMMATIC PIE CHART ── -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_aqi_distribution"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="5dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="3dp"
+                    app:strokeWidth="1.5dp"
+                    app:strokeColor="#BAE6FD">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <!-- Header -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_card_header_blue"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="10dp">
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:src="@drawable/ic_pie_chart_white"
+                                android:contentDescription="@null" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="AQI Distribution"
+                                android:textColor="#FFFFFF"
+                                android:textSize="12.5sp"
+                                android:fontFamily="sans-serif-bold" />
+                        </LinearLayout>
+
+                        <!-- Real MPAndroidChart PieChart -->
+                        <com.github.mikephil.charting.charts.PieChart
+                            android:id="@+id/pie_chart_aqi"
+                            android:layout_width="match_parent"
+                            android:layout_height="136dp"
+                            android:layout_marginTop="6dp" />
+
+                        <!-- Programmatic Legend Rows -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="10dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="10dp">
+
+                            <!-- Legend Item: Good -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginBottom="3dp">
+
+                                <View
+                                    android:layout_width="8dp"
+                                    android:layout_height="8dp"
+                                    android:background="@drawable/bg_circle_button"
+                                    android:backgroundTint="#16A34A" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:text="Good (0–50)"
+                                    android:textColor="#334155"
+                                    android:textSize="10.5sp"
+                                    android:fontFamily="sans-serif-medium" />
+                            </LinearLayout>
+
+                            <!-- Legend Item: Satisfactory -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginBottom="3dp">
+
+                                <View
+                                    android:layout_width="8dp"
+                                    android:layout_height="8dp"
+                                    android:background="@drawable/bg_circle_button"
+                                    android:backgroundTint="#EAB308" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:text="Satisfactory (51–100)"
+                                    android:textColor="#334155"
+                                    android:textSize="10.5sp"
+                                    android:fontFamily="sans-serif-medium" />
+                            </LinearLayout>
+
+                            <!-- Legend Item: Moderate -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginBottom="3dp">
+
+                                <View
+                                    android:layout_width="8dp"
+                                    android:layout_height="8dp"
+                                    android:background="@drawable/bg_circle_button"
+                                    android:backgroundTint="#EA580C" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:text="Moderate (101–200)"
+                                    android:textColor="#334155"
+                                    android:textSize="10.5sp"
+                                    android:fontFamily="sans-serif-medium" />
+                            </LinearLayout>
+
+                            <!-- Legend Item: Poor -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical">
+
+                                <View
+                                    android:layout_width="8dp"
+                                    android:layout_height="8dp"
+                                    android:background="@drawable/bg_circle_button"
+                                    android:backgroundTint="#DC2626" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:text="Poor (201–300)"
+                                    android:textColor="#334155"
+                                    android:textSize="10.5sp"
+                                    android:fontFamily="sans-serif-medium" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ── RIGHT: REAL PROGRAMMATIC BAR CHART (HISTOGRAM) ── -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_aqi_histogram"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="5dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="3dp"
+                    app:strokeWidth="1.5dp"
+                    app:strokeColor="#BAE6FD">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <!-- Header -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_card_header_blue"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="10dp">
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:src="@drawable/ic_bar_chart_white"
+                                android:contentDescription="@null" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="AQI Histogram"
+                                android:textColor="#FFFFFF"
+                                android:textSize="12.5sp"
+                                android:fontFamily="sans-serif-bold" />
+                        </LinearLayout>
+
+                        <!-- Real MPAndroidChart BarChart -->
+                        <com.github.mikephil.charting.charts.BarChart
+                            android:id="@+id/bar_chart_histogram"
+                            android:layout_width="match_parent"
+                            android:layout_height="192dp"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginHorizontal="2dp" />
+
+                        <!-- Bottom Axis Label -->
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="AQI Range"
+                            android:textColor="#0B2046"
+                            android:textSize="11sp"
+                            android:fontFamily="sans-serif-bold"
+                            android:paddingBottom="8dp" />
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <!-- 4. SECTION 3: BENGALURU AQI HEAT MAP (DYNAMIC INTERACTIVE MAP)    -->
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_bengaluru_heatmap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="3dp"
+                app:strokeWidth="1.5dp"
+                app:strokeColor="#BAE6FD"
+                android:layout_marginBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Header -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_card_header_heatmap"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="14dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:src="@drawable/ic_pin_white"
+                            android:contentDescription="@null" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Bengaluru AQI Heat Map"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:fontFamily="sans-serif-bold" />
+                    </LinearLayout>
+
+                    <!-- Interactive Heatmap Container -->
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="180dp">
+
+                        <!-- Real Leaflet / Custom Web Heatmap Canvas -->
+                        <WebView
+                            android:id="@+id/webview_heatmap"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <!-- Center Marker: Bengaluru Pill + Pulsing Dot -->
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerInParent="true"
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:elevation="4dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_circle_button"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="4dp"
+                                android:text="Bengaluru"
+                                android:textColor="#0B2046"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-black"
+                                android:elevation="4dp" />
+
+                            <!-- Pulsing GPS Dot -->
+                            <FrameLayout
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_marginTop="2dp"
+                                android:background="@drawable/bg_circle_button"
+                                android:backgroundTint="#FFFFFF">
+
+                                <View
+                                    android:layout_width="14dp"
+                                    android:layout_height="14dp"
+                                    android:layout_gravity="center"
+                                    android:background="@drawable/bg_circle_button"
+                                    android:backgroundTint="#2563EB" />
+                            </FrameLayout>
+                        </LinearLayout>
+
+                        <!-- Right Side Vertical Legend Overlay -->
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_circle_button"
+                            android:backgroundTint="#F8FAFC"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="6dp"
+                            android:elevation="4dp">
+
+                            <!-- Purple: Very Poor -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginBottom="3dp">
+                                <View android:layout_width="8dp" android:layout_height="8dp" android:background="#A855F7" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="Very Poor\n(301+)" android:textColor="#334155" android:textSize="8.5sp" android:fontFamily="sans-serif-medium" android:lineSpacingExtra="1dp" />
+                            </LinearLayout>
+
+                            <!-- Red: Poor -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginBottom="3dp">
+                                <View android:layout_width="8dp" android:layout_height="8dp" android:background="#EF4444" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="Poor\n(201–300)" android:textColor="#334155" android:textSize="8.5sp" android:fontFamily="sans-serif-medium" android:lineSpacingExtra="1dp" />
+                            </LinearLayout>
+
+                            <!-- Orange: Moderate -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginBottom="3dp">
+                                <View android:layout_width="8dp" android:layout_height="8dp" android:background="#F97316" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="Moderate\n(101–200)" android:textColor="#334155" android:textSize="8.5sp" android:fontFamily="sans-serif-medium" android:lineSpacingExtra="1dp" />
+                            </LinearLayout>
+
+                            <!-- Yellow: Satisfactory -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginBottom="3dp">
+                                <View android:layout_width="8dp" android:layout_height="8dp" android:background="#EAB308" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="Satisfactory\n(51–100)" android:textColor="#334155" android:textSize="8.5sp" android:fontFamily="sans-serif-medium" android:lineSpacingExtra="1dp" />
+                            </LinearLayout>
+
+                            <!-- Green: Good -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical">
+                                <View android:layout_width="8dp" android:layout_height="8dp" android:background="#22C55E" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="Good\n(0–50)" android:textColor="#334155" android:textSize="8.5sp" android:fontFamily="sans-serif-medium" android:lineSpacingExtra="1dp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                    </RelativeLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <!-- 5. SECTION 4: HEALTH ADVICE (DYNAMIC ADVICE GENERATOR)             -->
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_health_advice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeWidth="1.5dp"
+                app:strokeColor="#86EFAC"
+                android:layout_marginBottom="12dp">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_health_advice"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
+
+                    <!-- Shield Icon -->
+                    <ImageView
+                        android:id="@+id/iv_health_shield"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_shield_health"
+                        android:contentDescription="Health Advice" />
+
+                    <!-- Text Container -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_toEndOf="@id/iv_health_shield"
+                        android:layout_toStartOf="@id/iv_health_trees_bg"
+                        android:layout_marginStart="12dp"
+                        android:layout_centerVertical="true"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Health Advice"
+                            android:textColor="#14532D"
+                            android:textSize="14sp"
+                            android:fontFamily="sans-serif-black" />
+
+                        <TextView
+                            android:id="@+id/tv_health_advice_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Air quality is Good to Satisfactory in Bengaluru. Enjoy outdoor activities!"
+                            android:textColor="#166534"
+                            android:textSize="11.5sp"
+                            android:fontFamily="sans-serif-medium"
+                            android:lineSpacingExtra="1dp" />
+                    </LinearLayout>
+
+                    <!-- Right Nature Trees Illustration -->
+                    <ImageView
+                        android:id="@+id/iv_health_trees_bg"
+                        android:layout_width="68dp"
+                        android:layout_height="48dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_health_trees"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="@null" />
+                </RelativeLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <!-- 6. SECTION 5: MODEL INFORMATION CARD (DYNAMIC METRICS + REFRESH)  -->
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_model_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="3dp"
+                app:strokeWidth="1.5dp"
+                app:strokeColor="#BAE6FD"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <!-- Title Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="10dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_brain"
+                            app:tint="#0A528D"
+                            android:contentDescription="Model Information" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="8dp"
+                            android:text="Model Information"
+                            android:textColor="#0B2046"
+                            android:textSize="15sp"
+                            android:fontFamily="sans-serif-black" />
+
+                        <!-- Interactive Refresh Button -->
+                        <LinearLayout
+                            android:id="@+id/btn_refresh_prediction"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_btn_refresh"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="12dp"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:id="@+id/iv_refresh_icon"
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:src="@drawable/ic_refresh_green"
+                                android:contentDescription="Refresh" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="Refresh"
+                                android:textColor="#16A34A"
+                                android:textSize="12.5sp"
+                                android:fontFamily="sans-serif-bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Metrics Columns Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:baselineAligned="false">
+
+                        <!-- Column 1: Date -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Prediction Date:"
+                                android:textColor="#64748B"
+                                android:textSize="10.5sp"
+                                android:fontFamily="sans-serif-medium" />
+
+                            <TextView
+                                android:id="@+id/tv_model_pred_date"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="--"
+                                android:textColor="#0B2046"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold" />
+                        </LinearLayout>
+
+                        <!-- Vertical Divider 1 -->
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="32dp"
+                            android:background="#E2E8F0"
+                            android:layout_marginHorizontal="6dp" />
+
+                        <!-- Column 2: Model -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.2"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Model Used:"
+                                android:textColor="#64748B"
+                                android:textSize="10.5sp"
+                                android:fontFamily="sans-serif-medium" />
+
+                            <TextView
+                                android:id="@+id/tv_model_used"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Random Forest"
+                                android:textColor="#0B2046"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-bold" />
+                        </LinearLayout>
+
+                        <!-- Vertical Divider 2 -->
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="32dp"
+                            android:background="#E2E8F0"
+                            android:layout_marginHorizontal="6dp" />
+
+                        <!-- Column 3: Metrics (MAE / R2) -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Model Accuracy:"
+                                android:textColor="#64748B"
+                                android:textSize="10.5sp"
+                                android:fontFamily="sans-serif-medium" />
+
+                            <TextView
+                                android:id="@+id/tv_model_metrics"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="MAE: 7.95 | R²: 0.52"
+                                android:textColor="#0B2046"
+                                android:textSize="11.5sp"
+                                android:fontFamily="sans-serif-bold" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

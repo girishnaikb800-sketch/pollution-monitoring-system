@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+
+    <!-- Light Mint Green Circular Background -->
+    <path
+        android:fillColor="#E8F8EE"
+        android:strokeColor="#86EFAC"
+        android:strokeWidth="1.5"
+        android:pathData="M22,2 A20,20 0 1,1 21.99,2 Z" />
+
+    <!-- Vibrant Emerald Green Leaf 1 (#16A34A) -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M22,10 C16,10 13,15 13,22 C13,27 17,31 22,31 C22,24 22,17 22,10 Z" />
+
+    <!-- Bright Lime Green Leaf 2 (#22C55E) -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M22,10 C28,10 31,15 31,22 C31,27 27,31 22,31 C22,24 22,17 22,10 Z" />
+
+    <!-- Center Leaf Vein -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M22,12 L22,30" />
+</vector>

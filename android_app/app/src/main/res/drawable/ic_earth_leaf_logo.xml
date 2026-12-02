@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="112"
+    android:viewportHeight="112">
+
+    <!-- Outer orbital ring around globe -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M56,8 A46,46 0 1,1 55.9,8 Z"
+        android:strokeColor="#3B9ED8"
+        android:strokeWidth="2.5" />
+
+    <!-- Subtle inner halo -->
+    <path
+        android:fillColor="#E3F4FF"
+        android:pathData="M56,12 A42,42 0 1,1 55.9,12 Z" />
+
+    <!-- Ocean blue sphere -->
+    <path
+        android:fillColor="#1E88E5"
+        android:pathData="M56,14 A40,40 0 1,1 55.9,14 Z" />
+
+    <!-- Soft upper-left ocean highlight -->
+    <path
+        android:fillColor="#4FC3F7"
+        android:fillAlpha="0.55"
+        android:pathData="M34,24 A34,34 0 0,1 74,20 A28,28 0 0,0 32,58 A34,34 0 0,1 34,24 Z" />
+
+    <!-- Continent 1 (Americas style left landmass) -->
+    <path
+        android:fillColor="#6BD43A"
+        android:pathData="M42,20 C34,24 27,31 24,39 C29,42 35,43 40,46 C44,49 41,54 44,58 C47,62 49,68 48,77 C54,75 58,69 59,62 C60,56 54,53 50,49 C47,45 48,40 44,37 C41,34 45,27 51,22 Z" />
+
+    <!-- Continent 2 (Eurasia / Africa right landmass) -->
+    <path
+        android:fillColor="#5CC931"
+        android:pathData="M67,20 C76,22 86,29 91,39 C88,43 83,44 79,48 C77,51 82,56 80,62 C78,68 72,72 68,69 C65,65 67,58 65,53 C62,48 58,45 60,39 C62,33 63,25 67,20 Z" />
+
+    <!-- Bottom-left large green leaf -->
+    <path
+        android:fillColor="#4CD948"
+        android:pathData="M34,86 C20,82 12,68 10,54 C24,56 36,64 41,78 C42,82 39,87 34,86 Z" />
+    <path
+        android:fillColor="#2E9E33"
+        android:pathData="M35,85 C26,77 20,67 16,59 L18,58 C23,67 29,76 37,83 Z" />
+
+    <!-- Second upright inner leaf -->
+    <path
+        android:fillColor="#6BE24B"
+        android:pathData="M38,84 C32,72 34,58 43,48 C49,60 49,74 42,84 C40,87 39,86 38,84 Z" />
+    <path
+        android:fillColor="#2B9330"
+        android:pathData="M40,84 C38,73 40,62 43,53 L44.5,54 C42,63 40,73 42,83 Z" />
+
+    <!-- Small accent leaf -->
+    <path
+        android:fillColor="#7CE95B"
+        android:pathData="M28,87 C18,88 10,83 6,75 C16,74 25,77 30,84 C31,86 30,87 28,87 Z" />
+</vector>

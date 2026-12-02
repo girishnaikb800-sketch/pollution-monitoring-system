@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="92dp"
+    android:viewportWidth="360"
+    android:viewportHeight="92">
+
+    <!-- Subtle sky-blue city skyline buildings -->
+    <path
+        android:fillColor="#9ECAF0"
+        android:fillAlpha="0.52"
+        android:pathData="M0,92 L0,64 L16,64 L16,44 L30,44 L30,58 L40,58 L40,34 L56,34 L56,62 L68,62 L68,40 L84,40 L84,54 L96,54 L96,36 L112,36 L112,60 L124,60 L124,48 L138,48 L138,92 Z" />
+
+    <path
+        android:fillColor="#9ECAF0"
+        android:fillAlpha="0.52"
+        android:pathData="M222,92 L222,50 L238,50 L238,38 L254,38 L254,58 L266,58 L266,34 L282,34 L282,56 L296,56 L296,42 L314,42 L314,60 L328,60 L328,46 L344,46 L344,64 L360,64 L360,92 Z" />
+
+    <!-- Center Vidhana Soudha / Heritage dome silhouette -->
+    <path
+        android:fillColor="#8BBEEC"
+        android:fillAlpha="0.65"
+        android:pathData="M136,92 L136,68 L148,68 L148,54 L156,54 L156,64 L164,64 L164,46 C164,34 172,26 180,22 C188,26 196,34 196,46 L196,64 L204,64 L204,54 L212,54 L212,68 L224,68 L224,92 Z" />
+    <!-- Dome finial spire -->
+    <path
+        android:fillColor="#8BBEEC"
+        android:fillAlpha="0.72"
+        android:pathData="M179,14 L181,14 L181,23 L179,23 Z" />
+
+    <!-- Foreground gentle green ground & hill wave -->
+    <path
+        android:fillColor="#8AD66A"
+        android:fillAlpha="0.50"
+        android:pathData="M0,92 L0,76 C50,68 110,74 165,80 C225,86 290,70 360,76 L360,92 Z" />
+    <path
+        android:fillColor="#5BBF4E"
+        android:fillAlpha="0.60"
+        android:pathData="M0,92 L0,83 C70,79 145,86 210,83 C270,80 320,82 360,86 L360,92 Z" />
+</vector>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Clean Home Background Color -->
+    <color name="bg_home_lightblue">#DDF1FF</color>
+    <color name="primary_dark">#1B5E20</color>
+    <color name="primary_green">#2E7D32</color>
+    <color name="primary_light">#4CAF50</color>
+    <color name="bg_light_green">#F1F8E9</color>
+    <color name="bg_very_light">#E8F5E9</color>
+    <color name="white">#FFFFFF</color>
+    <color name="aqi_good">#4CAF50</color>
+    <color name="aqi_moderate">#FF9800</color>
+    <color name="aqi_unhealthy">#F44336</color>
+    <color name="text_dark">#1A1A1A</color>
+    <color name="text_secondary">#757575</color>
+    <color name="background">#F1F8E9</color>
+    <color name="card_white">#FFFFFF</color>
+    <color name="alert_red_bg">#FFEBEE</color>
+    <color name="alert_orange_bg">#FFF8E1</color>
+    <color name="alert_blue_bg">#E3F2FD</color>
+    <color name="alert_green_bg">#E8F5E9</color>
+    <color name="nav_bg">#1B5E20</color>
+    <color name="badge_high">#F44336</color>
+    <color name="badge_medium">#FF9800</color>
+    <color name="badge_low">#2196F3</color>
+    <color name="badge_info">#4CAF50</color>
+    <color name="chart_purple">#9C27B0</color>
+    <color name="chart_teal">#00BCD4</color>
+    <color name="black">#000000</color>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <!-- AI Future Prediction Colors -->
+    <color name="pred_good">#22C55E</color>
+    <color name="pred_satisfactory">#EAB308</color>
+    <color name="pred_moderate">#F97316</color>
+    <color name="pred_poor">#EF4444</color>
+    <color name="pred_very_poor">#991B1B</color>
+    <color name="pred_amber">#854D0E</color>
+    <color name="pred_amber_bg">#FEF3C7</color>
+    <color name="nav_selected">#2E7D32</color>
+    <color name="text_primary">#1A1A1A</color>
+    <color name="gradient_start">#1B5E20</color>
+    <color name="secondary_green">#388E3C</color>
+    <color name="light_green">#81C784</color>
+    <color name="text_hint">#9E9E9E</color>
+    <color name="handle_color">#E0E0E0</color>
+</resources>

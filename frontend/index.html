@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AQI Monitor — Live Air Quality & Admin Panel</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- FontAwesome 6 & Leaflet -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="apple-touch-icon" href="img/logo.png" />
+
+    <!-- Core Admin Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <!-- Chart.js & Leaflet JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="admin-body">
+
+    <!-- ==================== 0. PUBLIC USER PAGE (NO LOGIN REQUIRED) ==================== -->
+    <div class="public-user-shell" id="publicUserView">
+        <!-- 1. TOP NAVIGATION BAR -->
+        <header class="eco-navbar">
+            <div class="eco-navbar-inner">
+                <a href="#" class="eco-brand" onclick="switchPublicTab('Home', document.querySelector('[data-pubtab=Home]')); return false;">
+                    <img src="img/globe_leaves.png" alt="EcoPulse Globe" class="eco-brand-logo" />
+                    <div class="eco-brand-text">
+                        <span class="eco-brand-title">Smart Mobile-Based</span>
+                        <span class="eco-brand-sub">Pollution Monitoring System</span>
+                    </div>
+                </a>
+
+                <nav class="eco-nav-links" id="publicCenterNav" aria-label="Main Navigation">
+                    <button type="button" class="pub-nav-link active" data-pubtab="Home" onclick="switchPublicTab('Home', this)">
+                        <i class="fas fa-house"></i> <span>Home</span>
+                    </button>
+                    <button type="button" class="pub-nav-link" data-pubtab="Map" onclick="switchPublicTab('Map', this)">
+                        <i class="fas fa-location-dot"></i> <span>Map</span>
+                    </button>
+                    <button type="button" class="pub-nav-link" data-pubtab="Prediction" onclick="switchPublicTab('Prediction', this)">
+                        <i class="fas fa-chart-line"></i> <span>Prediction</span>
+                    </button>
+                    <button type="button" class="pub-nav-link" data-pubtab="History" onclick="switchPublicTab('History', this)">
+                        <i class="fas fa-clock-rotate-left"></i> <span>History</span>
+                    </button>
+                    <button type="button" class="pub-nav-link" data-pubtab="Profile" onclick="switchPublicTab('Profile', this)">
+                        <i class="fas fa-user"></i> <span>Profile</span>
+                    </button>
+                    <button type="button" class="pub-nav-link" data-pubtab="Dataset" onclick="switchPublicTab('Dataset', this)">
+                        <i class="fas fa-database"></i> <span>Dataset</span>
+                    </button>
+                    <button type="button" class="pub-nav-link" data-pubtab="Contact" onclick="switchPublicTab('Contact', this)">
+                        <i class="fas fa-envelope"></i> <span>Contact</span>
+                    </button>
+                </nav>
+
+                <div class="eco-nav-actions">
+                    <button type="button" class="pub-bell-btn" id="pubBellBtn" onclick="openPublicAlertsModal()" title="Air Quality Alerts">
+                        <i class="fas fa-bell"></i>
+                        <span class="pub-bell-badge hidden" id="pubBellBadge">0</span>
+                    </button>
+                    <button type="button" class="pub-mobile-menu-btn" onclick="togglePublicMobileMenu()" aria-label="Toggle Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <button type="button" class="btn-admin-green" id="btnOpenAdminLogin" onclick="openAdminLoginGate()">
+                        <i class="fas fa-shield-halved"></i>
+                        <span>Admin Login</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- OFFLINE NETWORK ALERT BANNER (Matches APK NetworkAlertManager) -->
+        <div class="eco-offline-banner hidden" id="pubOfflineBanner">
+            <i class="fas fa-wifi"></i>
+            <span>No Internet Connection — Please turn on Mobile Data or Wi-Fi for live readings.</span>
+        </div>
+
+        <main class="eco-main-wrap">
+            <!-- ==================== TAB 1: HOME PAGE ==================== -->
+            <div class="pub-tab-panel active" id="pubTab-Home">
+
+                <!-- HERO SECTION -->
+                <section class="eco-hero-section" style="background-image: url('img/hero_city_nature.jpg');">
+                    <div class="eco-hero-overlay"></div>
+                    <div class="eco-hero-content">
+                        <div class="eco-hero-left">
+                            <div class="eco-live-pill">
+                                <span class="live-dot"></span>
+                                <span id="pubLastUpdatedText">Live Environmental Telemetry</span>
+                            </div>
+                            <h1 class="eco-hero-title">Breathe Clean <span class="eco-bullet">&bull;</span> <span class="eco-highlight">Live Healthy</span></h1>
+                            <h2 class="eco-hero-subtitle">Smart Mobile-Based Pollution Monitoring System</h2>
+                            <p class="eco-hero-desc">
+                                Monitor, Predict and Protect our Environment with real-time Open-Meteo &amp; IoT air quality data, interactive mapping, and Random Forest Machine Learning.
+                            </p>
+                            <div class="eco-hero-cta-row">
+                                <button type="button" class="btn-hero-explore" onclick="switchPublicTab('Map', document.querySelector('[data-pubtab=Map]'))">
+                                    <i class="fas fa-magnifying-glass-location"></i>
+                                    <span>Explore Monitoring</span>
+                                </button>
+                                <a class="btn-hero-apk" href="EcoPulse_Pollution_Monitor.apk" download="EcoPulse_Pollution_Monitor.apk">
+                                    <i class="fas fa-download"></i>
+                                    <span>Download Android App</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="eco-hero-right">
+                            <div class="eco-globe-stage">
+                                <img src="img/globe_leaves.png" alt="Clean Earth Globe" class="eco-globe-img float-slow" />
+                                <div class="eco-float-badge badge-tl float-bob-1" title="Clean Nature"><i class="fas fa-seedling"></i></div>
+                                <div class="eco-float-badge badge-tr float-bob-2" title="Eco Recycle"><i class="fas fa-recycle"></i></div>
+                                <div class="eco-float-badge badge-bl float-bob-2" title="Wind Energy"><i class="fas fa-wind"></i></div>
+                                <div class="eco-float-badge badge-br float-bob-1" title="Green Canopy"><i class="fas fa-tree"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5 QUICK NAVIGATION CARDS -->
+                <section class="eco-quick-nav-grid" aria-label="Quick Section Navigation">
+                    <button type="button" class="eco-quick-card" onclick="detectPublicLiveLocation(true)">
+                        <span class="qcard-icon q-blue"><i class="fas fa-house"></i></span>
+                        <span class="qcard-text"><strong>Home</strong><small>Check Live Air Quality</small></span>
+                    </button>
+                    <button type="button" class="eco-quick-card" onclick="switchPublicTab('Map', document.querySelector('[data-pubtab=Map]'))">
+                        <span class="qcard-icon q-mint"><i class="fas fa-location-dot"></i></span>
+                        <span class="qcard-text"><strong>Map</strong><small>Check Live Pollution Levels</small></span>
+                    </button>
+                    <button type="button" class="eco-quick-card" onclick="switchPublicTab('Prediction', document.querySelector('[data-pubtab=Prediction]'))">
+                        <span class="qcard-icon q-sky"><i class="fas fa-chart-line"></i></span>
+                        <span class="qcard-text"><strong>Prediction</strong><small>Know Future AQI Trends</small></span>
+                    </button>
+                    <button type="button" class="eco-quick-card" onclick="switchPublicTab('History', document.querySelector('[data-pubtab=History]'))">
+                        <span class="qcard-icon q-purple"><i class="fas fa-clock-rotate-left"></i></span>
+                        <span class="qcard-text"><strong>History</strong><small>View Past Data &amp; Records</small></span>
+                    </button>
+                    <button type="button" class="eco-quick-card" onclick="switchPublicTab('Profile', document.querySelector('[data-pubtab=Profile]'))">
+                        <span class="qcard-icon q-cyan"><i class="fas fa-user"></i></span>
+                        <span class="qcard-text"><strong>Profile</strong><small>Manage Your Account</small></span>
+                    </button>
+                </section>
+
+                <!-- 3 MAIN DASHBOARD SHOWCASE CARDS (LIVE AQI | PREDICTION | DATASET) -->
+                <section class="eco-showcase-3col">
+                    <!-- CARD 1: LIVE AIR QUALITY -->
+                    <article class="eco-module-card">
+                        <div class="eco-module-head head-green">
+                            <span><i class="fas fa-leaf"></i> Live Air Quality</span>
+                            <div class="head-actions">
+                                <button type="button" class="mini-head-btn" onclick="detectPublicLiveLocation(true)" title="Use Current GPS Location"><i class="fas fa-location-crosshairs"></i></button>
+                                <button type="button" class="mini-head-btn" onclick="loadPublicDashboardData()" title="Refresh Live Data"><i class="fas fa-rotate"></i></button>
+                            </div>
+                        </div>
+                        <div class="eco-module-body">
+                            <div class="live-aqi-split">
+                                <div class="gauge-wrap">
+                                    <svg class="aqi-arc-svg" viewBox="0 0 240 155">
+                                        <path d="M 32 132 A 88 88 0 0 1 76 56" fill="none" stroke="#22B94B" stroke-width="16" stroke-linecap="round" />
+                                        <path d="M 80 54 A 88 88 0 0 1 160 54" fill="none" stroke="#FACC15" stroke-width="16" stroke-linecap="round" />
+                                        <path d="M 164 56 A 88 88 0 0 1 198 94" fill="none" stroke="#FB923C" stroke-width="16" stroke-linecap="round" />
+                                        <path d="M 200 98 A 88 88 0 0 1 208 132" fill="none" stroke="#EF4444" stroke-width="16" stroke-linecap="round" />
+                                        <g id="pubGaugeNeedleGroup" transform="rotate(-65 120 132)">
+                                            <line x1="120" y1="132" x2="120" y2="50" stroke="#0B2046" stroke-width="3.2" stroke-linecap="round" />
+                                            <circle cx="120" cy="44" r="6" fill="#0B2046" stroke="#FFFFFF" stroke-width="2" />
+                                        </g>
+                                    </svg>
+                                    <div class="gauge-center-text" style="bottom:6px;">
+                                        <div class="gauge-number" id="pubCurrentAqiValue">--</div>
+                                        <div class="gauge-unit-lbl">AQI</div>
+                                        <div class="gauge-status-pill" id="pubCurrentAqiBadge"><i class="fas fa-leaf"></i> Loading</div>
+                                    </div>
+                                </div>
+
+                                <div class="live-pollutant-stack">
+                                    <div class="poll-row">
+                                        <span class="poll-lbl"><span class="poll-dot" id="dotPubPm25"></span> PM2.5</span>
+                                        <strong><span id="pubPm25">--</span> <small>µg/m³</small></strong>
+                                    </div>
+                                    <div class="poll-row">
+                                        <span class="poll-lbl"><span class="poll-dot" id="dotPubPm10"></span> PM10</span>
+                                        <strong><span id="pubPm10">--</span> <small>µg/m³</small></strong>
+                                    </div>
+                                    <div class="poll-row">
+                                        <span class="poll-lbl"><span class="poll-dot" id="dotPubCo2"></span> CO<sub>2</sub></span>
+                                        <strong><span id="pubCo2">--</span> <small>ppm</small></strong>
+                                    </div>
+                                    <div class="poll-row">
+                                        <span class="poll-lbl"><span class="poll-dot" id="dotPubCo"></span> CO</span>
+                                        <strong><span id="pubCoVal">--</span> <small>ppm</small></strong>
+                                    </div>
+                                    <div class="poll-row">
+                                        <span class="poll-lbl"><span class="poll-dot" id="dotPubNo2"></span> NO<sub>2</sub></span>
+                                        <strong><span id="pubNo2">--</span> <small>µg/m³</small></strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="env-weather-strip">
+                                <span><i class="fas fa-location-dot" style="color:#16A34A;"></i> <strong id="pubCurrentAqiLocation">Detecting location...</strong></span>
+                                <span><i class="fas fa-temperature-half" style="color:#EA580C;"></i> <strong id="pubTempVal">--</strong>°C</span>
+                                <span><i class="fas fa-droplet" style="color:#0284C7;"></i> <strong id="pubHumVal">--</strong>%</span>
+                                <span><i class="fas fa-wind" style="color:#0D9488;"></i> <strong id="pubWindVal">--</strong> km/h</span>
+                            </div>
+
+                            <div class="aqi-status-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                <div class="aqi-status-banner" id="pubHomeAdviceBanner" style="flex:1;min-width:170px;">
+                                    <i class="fas fa-leaf"></i>
+                                    <span id="pubHomeAdviceText">Checking live air quality for your location...</span>
+                                </div>
+                                <button type="button" class="btn-green-solid" onclick="checkLiveAqiManual()" title="Check Live AQI Now">
+                                    <i class="fas fa-magnifying-glass"></i>
+                                    <span>Check AQI</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- CARD 2: AQI PREDICTION -->
+                    <article class="eco-module-card">
+                        <div class="eco-module-head head-blue">
+                            <span><i class="fas fa-chart-line"></i> AQI Prediction</span>
+                            <span class="head-tag">Random Forest ML</span>
+                        </div>
+                        <div class="eco-module-body">
+                            <div class="pred-toggle-row">
+                                <button type="button" class="pred-tab-btn active" id="btnHomePred4" onclick="switchHomePredictionHorizon(4, this)">
+                                    <i class="fas fa-calendar-day"></i> Next 4 Days
+                                </button>
+                                <button type="button" class="pred-tab-btn" id="btnHomePred7" onclick="switchHomePredictionHorizon(7, this)">
+                                    <i class="fas fa-calendar-week"></i> Next 7 Days
+                                </button>
+                            </div>
+                            <div class="pred-charts-split">
+                                <div class="chart-box" style="height:175px; flex:1.35; min-width:0;">
+                                    <canvas id="pubTrendChart"></canvas>
+                                </div>
+                                <div class="chart-box" style="height:175px; flex:1; min-width:0;">
+                                    <canvas id="pubHomePieChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="eco-module-foot">
+                                <button type="button" class="btn-navy-pill" onclick="switchPublicTab('Prediction', document.querySelector('[data-pubtab=Prediction]'))">
+                                    <span>View Prediction Results</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- CARD 3: DATASET -->
+                    <article class="eco-module-card">
+                        <div class="eco-module-head head-green">
+                            <span><i class="fas fa-database"></i> Dataset</span>
+                            <span class="head-tag">5-Year Archive</span>
+                        </div>
+                        <div class="eco-module-body dataset-card-body">
+                            <div class="dataset-hero-row">
+                                <div class="dataset-excel-badge">
+                                    <i class="fas fa-database db-ico"></i>
+                                    <span class="xls-tag"><i class="fas fa-file-excel"></i> XLS</span>
+                                </div>
+                                <div class="dataset-copy">
+                                    <h4>View Historical AQI Dataset of Pollution Data</h4>
+                                    <p>Explore multi-year hourly &amp; daily PM2.5, PM10, CO<sub>2</sub>, NO<sub>2</sub>, and AQI records stored in Neon Cloud.</p>
+                                </div>
+                            </div>
+                            <div class="dataset-btn-row">
+                                <a class="btn-green-solid" href="/api/export/csv">
+                                    <i class="fas fa-file-excel"></i>
+                                    <span>Download Excel</span>
+                                </a>
+                                <button type="button" class="btn-outline-dark" onclick="switchPublicTab('Dataset', document.querySelector('[data-pubtab=Dataset]'))">
+                                    <i class="fas fa-eye"></i>
+                                    <span>View Dataset</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- DUAL CLOUD CONNECTION CARDS (Matches APK Neon DB + Open-Meteo Open API Cards) -->
+                <section class="eco-cloud-cards-row">
+                    <article class="eco-cloud-card" onclick="switchPublicTab('History', document.querySelector('[data-pubtab=History]'))">
+                        <span class="cloud-ico c-blue"><i class="fas fa-database"></i></span>
+                        <div class="cloud-meta">
+                            <strong>Neon PostgreSQL Cloud</strong>
+                            <small id="pubNeonCardSub">Connecting to AWS Singapore Cloud...</small>
+                        </div>
+                        <span class="cloud-pill" id="pubNeonCardBadge">&bull; Connected</span>
+                    </article>
+
+                    <article class="eco-cloud-card" onclick="checkLiveAqiManual()">
+                        <span class="cloud-ico c-green"><i class="fas fa-cloud-sun"></i></span>
+                        <div class="cloud-meta">
+                            <strong>Open-Meteo Air Quality Open API</strong>
+                            <small id="pubOpenApiCardSub">Atmospheric Open API &bull; Live Real-Time</small>
+                        </div>
+                        <span class="cloud-pill" id="pubOpenApiCardBadge">&bull; Connected</span>
+                    </article>
+                </section>
+
+                <!-- ANDROID APK DOWNLOAD + KEY FEATURES SECTION -->
+                <section class="eco-apk-features-grid">
+                    <article class="eco-apk-promo-card">
+                        <div class="apk-promo-copy">
+                            <span class="apk-badge"><i class="fab fa-android"></i> Android Mobile Application</span>
+                            <h3>Take Live Air Quality Monitoring Anywhere</h3>
+                            <p>Get real-time GPS AQI alerts, Neon PostgreSQL Cloud sync, offline SQLite history, and interactive pollution maps right on your Android phone.</p>
+                            <div class="apk-btn-group">
+                                <a class="btn-hero-apk" href="EcoPulse_Pollution_Monitor.apk" download="EcoPulse_Pollution_Monitor.apk">
+                                    <i class="fab fa-android"></i>
+                                    <span>Download Android App (APK)</span>
+                                </a>
+                                <button type="button" class="btn-outline-dark" onclick="switchPublicTab('History', document.querySelector('[data-pubtab=History]'))">
+                                    <i class="fas fa-clock-rotate-left"></i>
+                                    <span>View History</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="apk-phone-visual">
+                            <img src="img/phone_mockup.png" alt="EcoPulse Android App Preview" class="phone-mockup-img float-slow" />
+                        </div>
+                    </article>
+
+                    <article class="eco-key-features-card">
+                        <div class="kf-header">
+                            <i class="fas fa-leaf" style="color:#16A34A;"></i>
+                            <h3>Key Features</h3>
+                        </div>
+                        <div class="kf-grid">
+                            <div class="kf-item" onclick="switchPublicTab('Map', document.querySelector('[data-pubtab=Map]'))">
+                                <span class="kf-ico kf-blue"><i class="fas fa-tower-broadcast"></i></span>
+                                <div><strong>Real-Time Monitoring</strong><small>Live GPS &amp; Open-Meteo telemetry</small></div>
+                            </div>
+                            <div class="kf-item" onclick="switchPublicTab('Prediction', document.querySelector('[data-pubtab=Prediction]'))">
+                                <span class="kf-ico kf-purple"><i class="fas fa-brain"></i></span>
+                                <div><strong>Machine Learning Prediction</strong><small>Random Forest 4-Day &amp; 7-Day forecast</small></div>
+                            </div>
+                            <div class="kf-item" onclick="switchPublicTab('History', document.querySelector('[data-pubtab=History]'))">
+                                <span class="kf-ico kf-cyan"><i class="fas fa-chart-column"></i></span>
+                                <div><strong>Historical Data Analysis</strong><small>Searchable Neon Cloud AQI archive</small></div>
+                            </div>
+                            <div class="kf-item">
+                                <a href="EcoPulse_Pollution_Monitor.apk" download="EcoPulse_Pollution_Monitor.apk" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;width:100%;">
+                                    <span class="kf-ico kf-green"><i class="fab fa-android"></i></span>
+                                    <div><strong>Mobile App Download</strong><small>Install EcoPulse Android APK</small></div>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- HEALTH ADVICE + TOGETHER FOR A GREENER TOMORROW -->
+                <section class="eco-bottom-banner-row">
+                    <article class="panel-card">
+                        <div class="card-header-row" style="margin-bottom:8px;">
+                            <h3 class="card-title"><i class="fas fa-heart-pulse" style="color:#16A34A;"></i> Environmental Health Advice</h3>
+                        </div>
+                        <ul class="pub-advice-list" id="pubHealthAdviceList">
+                            <li><i class="fas fa-circle-check"></i><span>Loading air quality recommendations...</span></li>
+                        </ul>
+                    </article>
+
+                    <article class="eco-greener-banner">
+                        <div class="greener-copy">
+                            <h3>Together for a<br/><span>Greener Tomorrow</span></h3>
+                            <p>Clean Air &bull; Healthy Life &bull; Sustainable Future</p>
+                        </div>
+                        <img src="img/footer_eco_banner.png" alt="Greener Tomorrow" class="greener-art" />
+                    </article>
+                </section>
+            </div>
+
+            <!-- ==================== TAB 2: INTERACTIVE MAP SECTION ==================== -->
+            <div class="pub-tab-panel" id="pubTab-Map">
+                <article class="panel-card map-light-blue-card">
+                    <div class="card-header-row" style="flex-wrap:wrap; gap:12px;">
+                        <h3 class="card-title"><i class="fas fa-earth-asia" style="color:#0284C7;"></i> Live Environmental Pollution Map</h3>
+                        <div class="toolbar-actions" style="gap:8px; flex-wrap:wrap;">
+                            <input type="text" id="pubMapCityInput" class="admin-input" placeholder="Search any city or town..." style="min-width:220px;" onkeydown="if(event.key==='Enter')flyPublicMapToCity()" />
+                            <button type="button" class="btn-green-solid" onclick="flyPublicMapToCity()"><i class="fas fa-magnifying-glass-location"></i> Search Location</button>
+                            <button type="button" class="btn-navy-pill" onclick="detectPublicLiveLocation(true)"><i class="fas fa-location-crosshairs"></i> My Location</button>
+                            <button type="button" class="btn-outline-dark" id="btnMapLayerToggle" onclick="togglePublicMapLayer()"><i class="fas fa-layer-group"></i> Satellite</button>
+                        </div>
+                    </div>
+
+                    <div class="map-selected-metrics" id="pubMapSelectedMetrics">
+                        <div class="map-metric-chip"><span>Location</span><strong id="mapMetricLoc">Detecting...</strong></div>
+                        <div class="map-metric-chip"><span>AQI</span><strong id="mapMetricAqi">--</strong></div>
+                        <div class="map-metric-chip"><span>PM2.5</span><strong id="mapMetricPm25">-- µg/m³</strong></div>
+                        <div class="map-metric-chip"><span>PM10</span><strong id="mapMetricPm10">-- µg/m³</strong></div>
+                        <div class="map-metric-chip"><span>CO<sub>2</sub></span><strong id="mapMetricCo2">-- ppm</strong></div>
+                    </div>
+
+                    <div id="pubFullLeafletMap" class="admin-leaflet-map light-blue-map-frame" style="height:470px;"></div>
+                </article>
+            </div>
+
+            <!-- ==================== TAB 3: AQI PREDICTION SECTION ==================== -->
+            <div class="pub-tab-panel" id="pubTab-Prediction">
+                <article class="panel-card">
+                    <div class="card-header-row" style="flex-wrap:wrap; gap:12px;">
+                        <h3 class="card-title"><i class="fas fa-brain" style="color:#1565C0;"></i> Random Forest AI Air Quality Prediction</h3>
+                        <div class="toolbar-actions" style="gap:8px; flex-wrap:wrap;">
+                            <input type="text" id="pubPredictCityInput" class="admin-input" placeholder="Enter any city (e.g. Delhi, Mumbai, Mysuru)..." style="min-width:230px;" onkeydown="if(event.key==='Enter')loadPublicForecast()" />
+                            <button type="button" class="btn-green-solid" onclick="loadPublicForecast()"><i class="fas fa-wand-magic-sparkles"></i> View Prediction Results</button>
+                        </div>
+                    </div>
+                    <div class="mini-stats-grid" id="pubForecastMeta"></div>
+                    <h4 class="sub-section-heading"><i class="fas fa-calendar-day"></i> Next 4 Days AQI Forecast</h4>
+                    <div class="forecast-grid" id="pubForecastCards"></div>
+                    <h4 class="sub-section-heading" style="margin-top:18px;"><i class="fas fa-calendar-week"></i> Next 7 Days AQI Forecast</h4>
+                    <div class="forecast-grid" id="pubForecast7Cards"></div>
+                </article>
+
+                <div class="pred-3charts-grid">
+                    <article class="panel-card">
+                        <div class="card-header-row"><h3 class="card-title"><i class="fas fa-chart-line"></i> 7-Day AQI Line Trend</h3></div>
+                        <div class="chart-box" style="height:240px;"><canvas id="pubPredLineChart"></canvas></div>
+                    </article>
+                    <article class="panel-card">
+                        <div class="card-header-row"><h3 class="card-title"><i class="fas fa-chart-pie"></i> Category Distribution</h3></div>
+                        <div class="chart-box" style="height:240px;"><canvas id="pubPredPieChart"></canvas></div>
+                    </article>
+                    <article class="panel-card">
+                        <div class="card-header-row"><h3 class="card-title"><i class="fas fa-chart-column"></i> Pollutant Histogram</h3></div>
+                        <div class="chart-box" style="height:240px;"><canvas id="pubPredictionChart"></canvas></div>
+                    </article>
+                </div>
+
+                <article class="panel-card" style="margin-top:16px;">
+                    <div class="card-header-row"><h3 class="card-title"><i class="fas fa-shield-heart" style="color:#16A34A;"></i> Air Quality Recommendations &amp; Alerts</h3></div>
+                    <div id="pubPredictionAlertsList" class="kv-list"></div>
+                </article>
+            </div>
+
+            <!-- ==================== TAB 4: HISTORY SECTION ==================== -->
+            <div class="pub-tab-panel" id="pubTab-History">
+                <div class="panel-card pub-search-bar-card">
+                    <div class="pub-city-search-row">
+                        <div class="pub-search-title">
+                            <i class="fas fa-clock-rotate-left"></i>
+                            <span>Historical AQI Monitoring Records</span>
+                        </div>
+                        <div class="toolbar-actions" style="gap:8px; flex-wrap:wrap;">
+                            <input type="text" id="pubHistorySearchInput" class="admin-input" placeholder="Search location or category..." oninput="filterPublicHistoryTable()" style="min-width:190px;" />
+                            <input type="date" id="pubHistoryDateInput" class="admin-input" onchange="filterPublicHistoryTable()" />
+                            <button type="button" class="btn-outline-dark" onclick="resetPublicHistoryFilter()"><i class="fas fa-rotate-left"></i> Reset</button>
+                            <a class="btn-green-solid" href="/api/export/csv" style="text-decoration:none;"><i class="fas fa-file-excel"></i> Download Excel</a>
+                        </div>
+                    </div>
+                </div>
+
+                <article class="panel-card" style="margin-bottom:16px;">
+                    <div class="card-header-row"><h3 class="card-title"><i class="fas fa-chart-area"></i> Historical AQI Trend</h3></div>
+                    <div class="chart-box" style="height:230px;"><canvas id="pubHistoryTrendChart"></canvas></div>
+                </article>
+
+                <article class="panel-card">
+                    <div class="card-header-row"><h3 class="card-title"><i class="fas fa-table"></i> Stored Telemetry Log (Neon Cloud)</h3></div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Date &amp; Time</th>
+                                    <th>Location / Coords</th>
+                                    <th>AQI</th>
+                                    <th>Category</th>
+                                    <th>PM2.5</th>
+                                    <th>PM10</th>
+                                    <th>CO<sub>2</sub> / Temp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pubHistoryTableBody">
+                                <tr><td colspan="7" class="empty-cell">Loading historical telemetry...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+
+            <!-- ==================== TAB 5: PUBLIC PROFILE SECTION ==================== -->
+            <div class="pub-tab-panel" id="pubTab-Profile">
+                <div class="public-lower-grid">
+                    <article class="panel-card">
+                        <div class="card-header-row">
+                            <h3 class="card-title"><i class="fas fa-user-circle" style="color:#0284C7;"></i> Public User Profile</h3>
+                            <button type="button" class="btn-green-solid" onclick="togglePublicProfileEdit()"><i class="fas fa-pen-to-square"></i> Edit Profile</button>
+                        </div>
+                        <div class="pub-profile-hero">
+                            <img src="img/avatar_male.png" id="pubProfAvatarImg" alt="Public Profile Avatar" class="pub-profile-avatar-img" />
+                            <div>
+                                <h4 id="pubProfName">Eco Citizen</h4>
+                                <span class="status-pill pill-good" id="pubProfRole">Community Air Monitor</span>
+                                <p id="pubProfBio" style="margin:6px 0 0; font-size:13.5px; color:#475569;">Tracking local air quality &amp; clean environment metrics.</p>
+                            </div>
+                        </div>
+                        <div class="kv-list" style="margin-top:14px;">
+                            <div class="kv-row"><span>Preferred Monitoring City</span><strong id="pubProfCity">Auto-Detect (GPS)</strong></div>
+                            <div class="kv-row"><span>Alert Threshold</span><strong id="pubProfThreshold">AQI &gt; 100 (Moderate)</strong></div>
+                            <div class="kv-row"><span>Total Checks This Session</span><strong id="pubProfChecks">1</strong></div>
+                            <div class="kv-row"><span>Data Source</span><strong>Open-Meteo + Neon PostgreSQL Cloud</strong></div>
+                        </div>
+                    </article>
+
+                    <article class="panel-card" id="pubProfileEditCard">
+                        <div class="card-header-row"><h3 class="card-title"><i class="fas fa-sliders"></i> Account Preferences</h3></div>
+                        <form onsubmit="savePublicProfile(event)" class="eco-contact-form">
+                            <label>Display Name
+                                <input type="text" id="pubEditName" class="admin-input" value="Eco Citizen" required />
+                            </label>
+                            <label>Profile Avatar
+                                <select id="pubEditAvatar" class="admin-input">
+                                    <option value="img/avatar_male.png">Avatar 1 (Eco Male)</option>
+                                    <option value="img/avatar_female.png">Avatar 2 (Eco Female)</option>
+                                </select>
+                            </label>
+                            <label>Preferred City
+                                <input type="text" id="pubEditCity" class="admin-input" value="Auto-Detect (GPS)" required />
+                            </label>
+                            <label>AQI Alert Threshold
+                                <select id="pubEditThreshold" class="admin-input">
+                                    <option value="50">AQI &gt; 50 (Satisfactory)</option>
+                                    <option value="100" selected>AQI &gt; 100 (Moderate)</option>
+                                    <option value="150">AQI &gt; 150 (Poor)</option>
+                                </select>
+                            </label>
+                            <label>Environmental Bio
+                                <input type="text" id="pubEditBio" class="admin-input" value="Tracking local air quality & clean environment metrics." />
+                            </label>
+                            <button type="submit" class="btn-green-solid"><i class="fas fa-check"></i> Save Profile Changes</button>
+                        </form>
+                    </article>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 6: DATASET SECTION ==================== -->
+            <div class="pub-tab-panel" id="pubTab-Dataset">
+                <article class="panel-card" style="margin-bottom:16px;">
+                    <div class="card-header-row" style="flex-wrap:wrap; gap:12px;">
+                        <h3 class="card-title"><i class="fas fa-database" style="color:#16A34A;"></i> Historical Pollution Dataset</h3>
+                        <div class="toolbar-actions" style="gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn-outline-dark" onclick="loadPublicDatasetTable(true)"><i class="fas fa-table"></i> View Dataset</button>
+                            <a class="btn-green-solid" href="/api/export/csv" style="text-decoration:none;"><i class="fas fa-file-excel"></i> Download Excel</a>
+                        </div>
+                    </div>
+                    <div class="mini-stats-grid">
+                        <div class="mini-stat-box"><small>Dataset Span</small><strong>5 Years + Live</strong></div>
+                        <div class="mini-stat-box"><small>Features</small><strong>AQI, PM2.5, PM10, CO<sub>2</sub>, CO, Temp, Hum</strong></div>
+                        <div class="mini-stat-box"><small>ML Model</small><strong>Random Forest Regressor</strong></div>
+                        <div class="mini-stat-box"><small>Cloud Storage</small><strong>Neon PostgreSQL</strong></div>
+                    </div>
+                </article>
+
+                <article class="panel-card">
+                    <div class="card-header-row"><h3 class="card-title"><i class="fas fa-table-list"></i> Dataset Table Preview</h3></div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Timestamp</th>
+                                    <th>AQI</th>
+                                    <th>Category</th>
+                                    <th>PM2.5 (µg/m³)</th>
+                                    <th>CO (ppm)</th>
+                                    <th>CO<sub>2</sub> (ppm)</th>
+                                    <th>Temp / Hum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pubDatasetTableBody">
+                                <tr><td colspan="8" class="empty-cell">Click "View Dataset" to load records...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+
+            <!-- ==================== TAB 7: CONTACT & ABOUT SECTION ==================== -->
+            <div class="pub-tab-panel" id="pubTab-Contact">
+                <div class="eco-contact-gallery">
+                    <div class="gallery-card"><img src="img/factory_pollution.jpg" alt="Industrial Emissions" /><span>Industrial Emissions Tracking</span></div>
+                    <div class="gallery-card"><img src="img/clean_city.jpg" alt="Clean Green City" /><span>Smart Green Cities</span></div>
+                    <div class="gallery-card"><img src="img/wind_turbines.jpg" alt="Clean Energy" /><span>Sustainable Energy Future</span></div>
+                </div>
+
+                <div class="public-lower-grid" style="margin-top:16px;">
+                    <article class="panel-card">
+                        <div class="card-header-row">
+                            <h3 class="card-title"><i class="fas fa-envelope" style="color:#0284C7;"></i> Contact Environmental Team</h3>
+                            <img src="img/go_green_badge.png" alt="Go Green" style="height:44px;" />
+                        </div>
+                        <form onsubmit="submitPublicContact(event)" class="eco-contact-form">
+                            <label>Your Name <input type="text" id="contactName" class="admin-input" placeholder="Enter your name" required /></label>
+                            <label>Email Address <input type="email" id="contactEmail" class="admin-input" placeholder="you@example.com" required /></label>
+                            <label>City / Region <input type="text" id="contactCity" class="admin-input" placeholder="City name" /></label>
+                            <label>Message <textarea id="contactMsg" class="admin-input" rows="3" placeholder="Report air quality issues or feedback..." required></textarea></label>
+                            <button type="submit" class="btn-green-solid"><i class="fas fa-paper-plane"></i> Send Message</button>
+                        </form>
+                    </article>
+
+                    <article class="panel-card">
+                        <div class="card-header-row">
+                            <h3 class="card-title"><i class="fas fa-microchip" style="color:#16A34A;"></i> Active Monitoring Nodes &amp; App</h3>
+                        </div>
+                        <p style="font-size:13.5px; line-height:1.65; color:#334155; margin-bottom:12px;">
+                            Smart Mobile-Based Pollution Monitoring System combines live Open-Meteo atmospheric telemetry, Neon PostgreSQL Cloud storage, and Random Forest forecasting.
+                        </p>
+                        <div style="margin-bottom:14px;">
+                            <a class="btn-hero-apk" href="EcoPulse_Pollution_Monitor.apk" download="EcoPulse_Pollution_Monitor.apk">
+                                <i class="fab fa-android"></i>
+                                <span>Download Android APK</span>
+                            </a>
+                        </div>
+                        <div id="pubSensorsList" class="kv-list"></div>
+                    </article>
+                </div>
+            </div>
+        </main>
+
+        <!-- GREEN ENVIRONMENTAL FOOTER -->
+        <footer class="eco-site-footer">
+            <div class="eco-footer-inner">
+                <div class="eco-footer-brand">
+                    <i class="fas fa-leaf"></i>
+                    <span><strong>Smart Mobile-Based Pollution Monitoring System</strong> &nbsp;|&nbsp; Clean Air &bull; Healthy Life &bull; Sustainable Future</span>
+                </div>
+                <div class="eco-footer-links">
+                    <button type="button" onclick="switchPublicTab('Contact', document.querySelector('[data-pubtab=Contact]'))"><i class="fas fa-envelope"></i> Contact Us</button>
+                    <a href="EcoPulse_Pollution_Monitor.apk" download="EcoPulse_Pollution_Monitor.apk"><i class="fab fa-android"></i> Android APK</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== 1. ADMIN LOGIN GATE ==================== -->
+    <div class="admin-login-screen hidden" id="adminLoginGate">
+        <div class="login-sky-decor">
+            <div class="sky-cloud cloud-left"></div>
+            <div class="sky-cloud cloud-right"></div>
+        </div>
+
+        <div class="admin-login-card">
+            <button type="button" class="btn-back-public" onclick="closeAdminLoginGate()">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to User Page</span>
+            </button>
+            <div class="login-brand-wrap">
+                <svg class="earth-leaf-svg" viewBox="0 0 112 112" aria-hidden="true">
+                    <circle cx="56" cy="54" r="45" fill="none" stroke="#3B9ED8" stroke-width="2.5" />
+                    <circle cx="56" cy="54" r="41" fill="#1E88E5" />
+                    <path fill="#4FC3F7" fill-opacity="0.45" d="M30,26 A36,36 0 0,1 74,20 A29,29 0 0,0 31,60 Z" />
+                    <path fill="#6BD43A" d="M42,20 C34,24 27,31 24,39 C29,42 35,43 40,46 C44,49 41,54 44,58 C47,62 49,68 48,77 C54,75 58,69 59,62 C60,56 54,53 50,49 C47,45 48,40 44,37 C41,34 45,27 51,22 Z" />
+                    <path fill="#5CC931" d="M67,20 C76,22 86,29 91,39 C88,43 83,44 79,48 C77,51 82,56 80,62 C78,68 72,72 68,69 C65,65 67,58 65,53 C62,48 58,45 60,39 C62,33 63,25 67,20 Z" />
+                    <path fill="#4CD948" d="M34,86 C20,82 12,68 10,54 C24,56 36,64 41,78 C42,82 39,87 34,86 Z" />
+                    <path fill="#6BE24B" d="M38,84 C32,72 34,58 43,48 C49,60 49,74 42,84 C40,87 39,86 38,84 Z" />
+                </svg>
+                <h1 class="login-app-title">AQI Monitor</h1>
+                <span class="login-admin-pill">Admin Panel</span>
+            </div>
+
+            <div class="login-card-header">
+                <h2>Admin Sign In</h2>
+                <p>Login to access the AQI Monitor Control Center.</p>
+            </div>
+
+            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" novalidate>
+                <div class="login-input-group">
+                    <span class="input-icon"><i class="fas fa-user-shield"></i></span>
+                    <span class="input-divider"></span>
+                    <input type="text" id="adminUsername" placeholder="Admin Username" autocomplete="username" required />
+                </div>
+
+                <div class="login-input-group">
+                    <span class="input-icon"><i class="fas fa-lock"></i></span>
+                    <span class="input-divider"></span>
+                    <input type="password" id="adminPassword" placeholder="Password" autocomplete="current-password" required />
+                    <button type="button" class="toggle-pw-btn" onclick="toggleAdminPassword()" aria-label="Toggle password visibility">
+                        <i class="fas fa-eye-slash" id="adminPwEyeIcon"></i>
+                    </button>
+                </div>
+
+                <div class="login-options-row">
+                    <label class="remember-label">
+                        <input type="checkbox" id="adminRememberMe" checked />
+                        <span>Remember Me</span>
+                    </label>
+                    <span class="secured-badge"><i class="fas fa-shield-halved"></i> Neon DB Secured</span>
+                </div>
+
+                <div class="login-error-box hidden" id="adminLoginError"></div>
+
+                <button type="submit" class="btn-admin-login" id="adminLoginSubmitBtn">
+                    <i class="fas fa-right-to-bracket"></i>
+                    <span>Login to Admin Panel</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="login-footer-skyline" aria-hidden="true">
+            <svg viewBox="0 0 1200 110" preserveAspectRatio="none">
+                <path fill="#9CC9F0" fill-opacity="0.55" d="M0,110 L0,76 L32,76 L32,52 L64,52 L64,68 L84,68 L84,38 L120,38 L120,72 L145,72 L145,44 L182,44 L182,66 L216,66 L216,36 L252,36 L252,68 L280,68 L280,52 L330,52 L330,110 Z" />
+                <path fill="#8BC0EE" fill-opacity="0.65" d="M490,110 L490,82 L525,82 L525,64 L545,64 L545,74 L568,74 L568,50 C568,36 584,26 600,20 C616,26 632,36 632,50 L632,74 L655,74 L655,64 L675,64 L675,82 L710,82 L710,110 Z" />
+                <path fill="#9CC9F0" fill-opacity="0.55" d="M870,110 L870,56 L908,56 L908,40 L944,40 L944,64 L972,64 L972,34 L1012,34 L1012,66 L1046,66 L1046,46 L1090,46 L1090,68 L1132,68 L1132,48 L1200,48 L1200,110 Z" />
+                <path fill="#6BD353" fill-opacity="0.45" d="M0,110 L0,94 C220,82 420,96 600,98 C820,100 1000,82 1200,92 L1200,110 Z" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- ==================== 2. ADMIN DASHBOARD SHELL ==================== -->
+    <div class="admin-layout hidden" id="adminShell">
+
+        <!-- LEFT DARK ROYAL-NAVY SIDEBAR -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-top-brand">
+                <svg class="sidebar-earth-svg" viewBox="0 0 112 112" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="sbGlobeGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.35" />
+                            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="56" cy="54" r="52" fill="url(#sbGlobeGlow)" />
+                    <circle cx="56" cy="54" r="41" fill="#1D88E5" stroke="#5BC8FA" stroke-width="2" />
+                    <path fill="#6BD43A" d="M40,22 C33,26 27,32 24,39 C29,43 36,44 41,48 C44,51 42,57 45,62 C48,66 49,73 48,80 C55,78 60,71 61,63 C61,56 54,53 50,48 C47,43 49,38 45,35 C42,31 45,25 51,21 Z" />
+                    <path fill="#5CC931" d="M68,21 C77,23 87,30 91,41 C88,45 83,46 79,50 C77,53 82,58 80,64 C77,70 72,74 68,70 C65,66 67,58 64,53 C61,48 58,45 60,39 C62,33 64,25 68,21 Z" />
+                    <path fill="#4CD948" d="M35,88 C21,84 12,70 10,56 C24,58 36,66 41,80 C42,84 39,89 35,88 Z" />
+                    <path fill="#6FE74E" d="M39,86 C33,74 35,60 44,50 C50,62 50,76 43,86 C41,89 40,88 39,86 Z" />
+                </svg>
+                <div class="sidebar-brand-title">AQI Monitor</div>
+                <span class="sidebar-panel-pill">Admin Panel</span>
+            </div>
+
+            <nav class="sidebar-nav-list">
+                <button class="sidebar-nav-btn active" data-section="Dashboard" onclick="switchAdminSection('Dashboard', this)">
+                    <i class="fas fa-house"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="sidebar-nav-btn" data-section="Users" onclick="switchAdminSection('Users', this)">
+                    <i class="fas fa-users"></i>
+                    <span>User Management</span>
+                </button>
+                <button class="sidebar-nav-btn" data-section="Data" onclick="switchAdminSection('Data', this)">
+                    <i class="fas fa-chart-simple"></i>
+                    <span>AQI Data Management</span>
+                </button>
+                <button class="sidebar-nav-btn" data-section="Predictions" onclick="switchAdminSection('Predictions', this)">
+                    <i class="fas fa-brain"></i>
+                    <span>Prediction Management</span>
+                </button>
+                <button class="sidebar-nav-btn" data-section="Reports" onclick="switchAdminSection('Reports', this)">
+                    <i class="fas fa-file-lines"></i>
+                    <span>Reports</span>
+                </button>
+                <button class="sidebar-nav-btn" data-section="Settings" onclick="switchAdminSection('Settings', this)">
+                    <i class="fas fa-gear"></i>
+                    <span>Settings</span>
+                </button>
+                <button class="sidebar-nav-btn logout-btn" onclick="handleAdminLogout()">
+                    <i class="fas fa-arrow-right-from-bracket"></i>
+                    <span>Logout</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Bottom Environmental Illustration -->
+            <div class="sidebar-bottom-art">
+                <div class="sidebar-tagline">
+                    <span>Clean Air...</span>
+                    <span>Healthy Life...</span>
+                </div>
+                <svg class="sidebar-footer-svg" viewBox="0 0 260 115" preserveAspectRatio="none" aria-hidden="true">
+                    <path fill="#38BDF8" fill-opacity="0.38" d="M0,115 L0,64 L16,64 L16,44 L34,44 L34,62 L46,62 L46,32 L68,32 L68,66 L86,66 L86,38 L108,38 L108,58 L148,58 L148,36 L170,36 L170,60 L190,60 L190,30 L214,30 L214,56 L236,56 L236,44 L260,44 L260,115 Z" />
+                    <path fill="#4ADE80" fill-opacity="0.88" d="M0,115 L0,84 C36,68 78,76 118,88 C158,96 208,72 260,82 L260,115 Z" />
+                    <circle cx="130" cy="84" r="24" fill="#1D88E5" stroke="#7DD3FC" stroke-width="2" />
+                    <path fill="#6BD43A" d="M122,64 C116,68 112,74 114,80 C118,83 121,88 122,95 C128,94 132,87 130,80 C128,74 126,68 122,64 Z M137,65 C144,67 149,73 148,80 C145,84 143,89 140,93 C136,89 136,82 135,76 C135,71 135,67 137,65 Z" />
+                </svg>
+            </div>
+        </aside>
+
+        <!-- MAIN LIGHT-BLUE WORKSPACE -->
+        <div class="admin-main">
+
+            <!-- TOP HEADER BAR -->
+            <header class="admin-topbar">
+                <button class="hamburger-btn" onclick="toggleAdminSidebar()" title="Toggle Navigation">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="topbar-center-brand">
+                    <div class="brand-title-row">
+                        <svg class="top-leaves-svg" viewBox="0 0 44 40" aria-hidden="true">
+                            <path fill="#45C838" d="M18,32 C6,28 2,16 4,6 C15,8 23,16 23,28 C23,32 20,33 18,32 Z" />
+                            <path fill="#6AE348" d="M21,31 C19,18 25,8 37,4 C39,15 34,26 24,31 C22,32 21,32 21,31 Z" />
+                            <path fill="#7CEE5A" d="M23,32 C28,23 36,19 43,20 C41,29 33,35 24,34 Z" />
+                        </svg>
+                        <span class="top-brand-name">AQI Monitor</span>
+                    </div>
+                    <div class="top-subtitle-row">
+                        <span class="subtitle-line"></span>
+                        <span class="top-subtitle-text" id="adminPageSubtitle">Admin Dashboard</span>
+                        <span class="subtitle-line"></span>
+                    </div>
+                </div>
+
+                <div class="topbar-right-controls" style="display:flex;align-items:center;gap:10px;">
+                    <button type="button" class="btn-backend-ctrl offline" id="btnBackendControl" onclick="startBackendFromDashboard()" title="Check or Start Local Backend Server">
+                        <i class="fas fa-power-off" id="backendCtrlIcon"></i>
+                        <span id="backendCtrlText">Start Backend</span>
+                    </button>
+
+                    <div class="admin-profile-wrap">
+                        <button class="admin-profile-chip" onclick="toggleAdminMenu()" id="adminProfileChip">
+                            <span class="admin-avatar-circle">
+                                <i class="fas fa-user"></i>
+                                <span class="verified-dot"><i class="fas fa-check"></i></span>
+                            </span>
+                            <span class="admin-chip-label">Admin</span>
+                            <i class="fas fa-chevron-down chip-caret"></i>
+                        </button>
+                        <div class="admin-dropdown hidden" id="adminDropdownMenu">
+                            <div class="dropdown-user-meta">
+                                <strong id="dropdownAdminName">girish naik b</strong>
+                                <small>Super Administrator</small>
+                            </div>
+                            <button onclick="refreshAllAdminData(); toggleAdminMenu(false);"><i class="fas fa-rotate"></i> Refresh Live Data</button>
+                            <button onclick="switchAdminSection('Settings', document.querySelector('[data-section=Settings]')); toggleAdminMenu(false);"><i class="fas fa-gear"></i> System Settings</button>
+                            <button class="danger" onclick="handleAdminLogout()"><i class="fas fa-right-from-bracket"></i> Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ==================== SECTION 1: DASHBOARD ==================== -->
+            <section class="admin-view active" id="view-Dashboard">
+
+                <!-- ROW 1: 4 KPI CARDS -->
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-mint">
+                        <div class="kpi-icon-col">
+                            <svg viewBox="0 0 56 56" class="kpi-svg-icon" aria-hidden="true">
+                                <path fill="#0D9488" fill-opacity="0.18" d="M16,32 C10,32 6,27 6,21 C6,15 11,11 17,11 C20,6 27,4 33,7 C38,9 41,14 41,19 C46,20 49,24 49,29 C49,33 45,36 41,36 L16,36 Z" />
+                                <path fill="none" stroke="#15803D" stroke-width="2.5" stroke-linecap="round" d="M14,29 C9,29 7,25 7,21 C7,16 11,13 16,13 C19,7 28,6 33,10 C38,11 41,16 40,21 C45,21 48,25 48,29 C48,33 44,35 40,35" />
+                                <path fill="none" stroke="#0369A1" stroke-width="2.5" stroke-linecap="round" d="M12,41 H38 C42,41 44,38 42,35 M18,47 H32 C35,47 37,49 35,51" />
+                            </svg>
+                        </div>
+                        <div class="kpi-meta-col">
+                            <div class="kpi-value" id="kpiAvgAqi">42</div>
+                            <div class="kpi-label">Avg AQI</div>
+                            <span class="kpi-good-pill" id="kpiAqiBadge"><i class="fas fa-leaf"></i> Good</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card kpi-blue">
+                        <div class="kpi-icon-col">
+                            <svg viewBox="0 0 56 56" class="kpi-svg-icon" aria-hidden="true">
+                                <circle cx="28" cy="18" r="8" fill="#0B3B8C" />
+                                <path fill="#0B3B8C" d="M14,44 C14,34 20,29 28,29 C36,29 42,34 42,44 Z" />
+                                <circle cx="13" cy="22" r="5.5" fill="#1D4ED8" fill-opacity="0.82" />
+                                <path fill="#1D4ED8" fill-opacity="0.82" d="M4,43 C4,35 8,31 14,31 C16,31 17,31.5 18,32 C14,35 12,39 12,43 Z" />
+                                <circle cx="43" cy="22" r="5.5" fill="#1D4ED8" fill-opacity="0.82" />
+                                <path fill="#1D4ED8" fill-opacity="0.82" d="M52,43 C52,35 48,31 42,31 C40,31 39,31.5 38,32 C42,35 44,39 44,43 Z" />
+                            </svg>
+                        </div>
+                        <div class="kpi-meta-col">
+                            <div class="kpi-value" id="kpiTotalUsers">0</div>
+                            <div class="kpi-label">Total Users</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card kpi-lavender">
+                        <div class="kpi-icon-col">
+                            <svg viewBox="0 0 56 56" class="kpi-svg-icon" aria-hidden="true">
+                                <path fill="#1E3A8A" d="M28,6 C17,6 9,14 9,25 C9,38 28,51 28,51 C28,51 47,38 47,25 C47,14 39,6 28,6 Z M28,31 C24.1,31 21,27.9 21,24 C21,20.1 24.1,17 28,17 C31.9,17 35,20.1 35,24 C35,27.9 31.9,31 28,31 Z" />
+                            </svg>
+                        </div>
+                        <div class="kpi-meta-col">
+                            <div class="kpi-value" id="kpiLocations">12</div>
+                            <div class="kpi-label">Monitoring<br />Locations</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card kpi-aqua">
+                        <div class="kpi-icon-col">
+                            <svg viewBox="0 0 56 56" class="kpi-svg-icon" aria-hidden="true">
+                                <rect x="10" y="32" width="7" height="14" rx="2" fill="#0F766E" />
+                                <rect x="22" y="25" width="7" height="21" rx="2" fill="#0F766E" />
+                                <rect x="34" y="18" width="7" height="28" rx="2" fill="#0F766E" />
+                                <path fill="none" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M9,27 L23,19 L31,22 L45,9 M36,9 H45 V18" />
+                            </svg>
+                        </div>
+                        <div class="kpi-meta-col">
+                            <div class="kpi-value" id="kpiUptime">99%</div>
+                            <div class="kpi-uptime-label">
+                                <span class="check-circle"><i class="fas fa-check"></i></span>
+                                <span>System<br />Uptime</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 2: AQI TREND OVERVIEW + CURRENT AQI GAUGE -->
+                <div class="middle-grid">
+                    <div class="dash-card trend-card">
+                        <div class="card-header-row">
+                            <div class="card-title-group">
+                                <i class="fas fa-chart-column card-title-icon"></i>
+                                <h3>AQI Trend Overview</h3>
+                            </div>
+                            <select class="card-pill-select" id="trendRangeSelect" onchange="updateTrendRange(this.value)">
+                                <option value="7">Last 7 Days</option>
+                                <option value="14">Last 14 Days</option>
+                                <option value="30">Last 30 Days</option>
+                            </select>
+                        </div>
+                        <div class="trend-chart-wrap">
+                            <canvas id="adminTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dash-card current-aqi-card">
+                        <div class="card-header-row">
+                            <div class="card-title-group">
+                                <h3>Current AQI</h3>
+                            </div>
+                            <button class="card-refresh-btn" onclick="refreshCurrentAqi()" title="Refresh Live Reading">
+                                <i class="fas fa-arrows-rotate" id="currentRefreshIcon"></i>
+                            </button>
+                        </div>
+
+                        <div class="gauge-box">
+                            <svg class="aqi-arc-svg" viewBox="0 0 220 132" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="aqiArcGrad" x1="0%" y1="50%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#22C55E" />
+                                        <stop offset="55%" stop-color="#84CC16" />
+                                        <stop offset="100%" stop-color="#FACC15" />
+                                    </linearGradient>
+                                </defs>
+                                <!-- Background gray track -->
+                                <path d="M 32 114 A 78 78 0 1 1 188 114" fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round" />
+                                <!-- Active colored progress arc -->
+                                <path id="currentAqiArcPath" d="M 32 114 A 78 78 0 1 1 188 114" fill="none" stroke="url(#aqiArcGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="315" stroke-dashoffset="160" />
+                            </svg>
+                            <div class="gauge-center-overlay">
+                                <div class="gauge-big-num" id="currentAqiValue">42</div>
+                                <span class="gauge-status-pill" id="currentAqiBadge"><i class="fas fa-leaf"></i> Good</span>
+                            </div>
+                        </div>
+
+                        <div class="current-location-line">
+                            <i class="fas fa-location-dot"></i>
+                            <span id="currentAqiLocation">Bengaluru, Karnataka</span>
+                        </div>
+
+                        <div class="current-card-skyline" aria-hidden="true">
+                            <svg viewBox="0 0 360 64" preserveAspectRatio="none">
+                                <path fill="#B9DDF8" d="M0,64 L0,36 L18,36 L18,22 L34,22 L34,34 L48,34 L48,18 L66,18 L66,38 L86,38 L86,26 L108,26 L108,42 L130,42 L130,30 L146,30 L146,38 L156,38 L156,24 C156,14 168,8 180,5 C192,8 204,14 204,24 L204,38 L214,38 L214,30 L230,30 L230,42 L252,42 L252,24 L274,24 L274,38 L294,38 L294,18 L314,18 L314,34 L334,34 L334,22 L360,22 L360,64 Z" />
+                                <path fill="#6BD85A" fill-opacity="0.72" d="M0,64 L0,54 C70,45 140,56 210,55 C265,54 315,46 360,52 L360,64 Z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 3: AQI BY REGION + QUICK ACTIONS -->
+                <div class="lower-grid">
+                    <div class="dash-card region-card">
+                        <div class="card-header-row">
+                            <div class="card-title-group">
+                                <i class="fas fa-location-dot card-title-icon"></i>
+                                <h3>AQI by Region</h3>
+                            </div>
+                            <button class="card-action-pill" onclick="switchAdminSection('Data', document.querySelector('[data-section=Data]'))">
+                                View Map <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <div class="region-content">
+                            <div class="karnataka-map-box">
+                                <div class="map-tooltip hidden" id="regionMapTooltip"></div>
+                                <svg class="karnataka-svg" viewBox="0 0 240 280" role="img" aria-label="Karnataka Regional AQI Map">
+                                    <!-- Stylized Karnataka multi-region polygons -->
+                                    <path class="region-zone" data-region="Belagavi" data-aqi="46" fill="#43B02A" d="M46,66 L82,58 L95,88 L72,108 L40,94 Z" />
+                                    <path class="region-zone" data-region="Kalaburagi" data-aqi="68" fill="#FACC15" d="M118,12 L156,16 L168,52 L134,64 L112,42 Z" />
+                                    <path class="region-zone" data-region="Vijayapura" data-aqi="62" fill="#EAB308" d="M84,36 L116,32 L126,64 L96,74 L76,54 Z" />
+                                    <path class="region-zone" data-region="Raichur" data-aqi="71" fill="#FBBF24" d="M126,64 L172,58 L178,94 L132,96 Z" />
+                                    <path class="region-zone" data-region="Hubballi-Dharwad" data-aqi="48" fill="#52C41A" d="M68,94 L104,88 L112,120 L74,126 Z" />
+                                    <path class="region-zone" data-region="Ballari" data-aqi="74" fill="#F59E0B" fill-opacity="0.88" d="M114,96 L166,96 L158,136 L112,130 Z" />
+                                    <path class="region-zone" data-region="Uttara Kannada" data-aqi="34" fill="#22C55E" d="M36,102 L68,100 L68,144 L44,154 Z" />
+                                    <path class="region-zone" data-region="Davangere" data-aqi="56" fill="#A3E635" d="M74,128 L114,126 L118,158 L78,164 Z" />
+                                    <path class="region-zone" data-region="Shivamogga" data-aqi="38" fill="#4ADE80" d="M48,150 L78,144 L80,180 L48,184 Z" />
+                                    <path class="region-zone" data-region="Chitradurga" data-aqi="60" fill="#EAB308" d="M116,134 L152,138 L148,176 L116,168 Z" />
+                                    <path class="region-zone" data-region="Mangaluru" data-aqi="32" fill="#16A34A" d="M44,186 L74,182 L78,220 L56,226 Z" />
+                                    <path class="region-zone" data-region="Chikkamagaluru" data-aqi="35" fill="#22C55E" d="M76,166 L108,162 L110,196 L78,200 Z" />
+                                    <path class="region-zone" data-region="Tumakuru" data-aqi="49" fill="#65A30D" d="M110,170 L146,174 L144,208 L108,204 Z" />
+                                    <path class="region-zone" data-region="Bengaluru Urban" data-aqi="42" fill="#22C55E" d="M142,196 L176,198 L174,232 L138,228 Z" />
+                                    <path class="region-zone" data-region="Hassan" data-aqi="37" fill="#4ADE80" d="M80,200 L114,202 L110,232 L78,226 Z" />
+                                    <path class="region-zone" data-region="Mysuru" data-aqi="39" fill="#16A34A" d="M88,232 L138,230 L132,266 L96,264 Z" />
+                                    <path class="region-zone" data-region="Chamarajanagar" data-aqi="33" fill="#15803D" d="M132,238 L168,236 L158,268 L130,268 Z" />
+                                </svg>
+                            </div>
+
+                            <ul class="aqi-legend-list">
+                                <li><span class="leg-dot dot-good"></span> Good</li>
+                                <li><span class="leg-dot dot-moderate"></span> Moderate</li>
+                                <li><span class="leg-dot dot-poor"></span> Poor</li>
+                                <li><span class="leg-dot dot-verypoor"></span> Very Poor</li>
+                                <li><span class="leg-dot dot-severe"></span> Severe</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="dash-card quick-actions-card">
+                        <div class="card-header-row">
+                            <div class="card-title-group">
+                                <i class="fas fa-bolt card-title-icon"></i>
+                                <h3>Quick Actions</h3>
+                            </div>
+                        </div>
+
+                        <div class="quick-actions-grid">
+                            <button class="qa-tile qa-blue" onclick="switchAdminSection('Users', document.querySelector('[data-section=Users]'))">
+                                <span class="qa-icon-badge"><i class="fas fa-users"></i></span>
+                                <span class="qa-title">Manage Users</span>
+                            </button>
+
+                            <button class="qa-tile qa-green" onclick="switchAdminSection('Reports', document.querySelector('[data-section=Reports]'))">
+                                <span class="qa-icon-badge"><i class="fas fa-file-lines"></i></span>
+                                <span class="qa-title">View Reports</span>
+                            </button>
+
+                            <button class="qa-tile qa-lavender" onclick="switchAdminSection('Data', document.querySelector('[data-section=Data]'))">
+                                <span class="qa-icon-badge"><i class="fas fa-cloud-arrow-up"></i></span>
+                                <span class="qa-title">Update AQI Data</span>
+                            </button>
+
+                            <button class="qa-tile qa-peach" onclick="switchAdminSection('Predictions', document.querySelector('[data-section=Predictions]'))">
+                                <span class="qa-icon-badge ai-chip-badge">AI</span>
+                                <span class="qa-title">Manage Predictions</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 4: RECENT ACTIVITY -->
+                <div class="dash-card activity-card">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <i class="fas fa-bell card-title-icon"></i>
+                            <h3>Recent Activity</h3>
+                        </div>
+                        <button class="card-action-pill" onclick="switchAdminSection('Data', document.querySelector('[data-section=Data]'))">
+                            View All <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <ul class="activity-list" id="recentActivityList">
+                        <li>
+                            <span class="act-dot dot-green"></span>
+                            <span class="act-text">New AQI data updated - Bengaluru (AQI: 42)</span>
+                            <span class="act-time">Just now</span>
+                        </li>
+                        <li>
+                            <span class="act-dot dot-blue"></span>
+                            <span class="act-text">Neon PostgreSQL Cloud DB synchronized (channel_binding=require)</span>
+                            <span class="act-time">Active</span>
+                        </li>
+                        <li>
+                            <span class="act-dot dot-orange"></span>
+                            <span class="act-text">Random Forest AI prediction model verified</span>
+                            <span class="act-time">Ready</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ROW 5: REGISTERED USERS (DASHBOARD LIVE VIEW) -->
+                <div class="dash-card section-panel" style="margin-top: 18px;">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <i class="fas fa-users card-title-icon"></i>
+                            <h3>Live Registered Users (Neon PostgreSQL Cloud)</h3>
+                        </div>
+                        <div class="toolbar-actions">
+                            <button class="btn-secondary-pill" onclick="loadUsersTable(true)" title="Refresh Users from Neon DB">
+                                <i class="fas fa-sync-alt" id="usersDashRefreshIcon"></i> Refresh
+                            </button>
+                            <button class="btn-green-pill" onclick="openAddUserModal()">
+                                <i class="fas fa-user-plus"></i> Add User
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Identifier / Email</th>
+                                    <th>Location</th>
+                                    <th>Provider</th>
+                                    <th>Alerts</th>
+                                    <th>Joined</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashUsersTableBody">
+                                <tr><td colspan="7" class="empty-cell">Loading users from Neon database...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 2: USER MANAGEMENT ==================== -->
+            <section class="admin-view" id="view-Users">
+                <div class="dash-card section-panel">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <i class="fas fa-users card-title-icon"></i>
+                            <h3>Registered Public Users (Neon PostgreSQL)</h3>
+                        </div>
+                        <div class="toolbar-actions">
+                            <input type="text" class="search-pill-input" id="userSearchInput" placeholder="Search name or email..." oninput="filterUsersTable()" />
+                            <button class="btn-secondary-pill" onclick="loadUsersTable(true)" title="Refresh Users from Neon DB"><i class="fas fa-sync-alt" id="usersRefreshIcon"></i> Refresh</button>
+                            <button class="btn-green-pill" onclick="openAddUserModal()"><i class="fas fa-user-plus"></i> Add User</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Identifier / Email</th>
+                                    <th>Location</th>
+                                    <th>Provider</th>
+                                    <th>Alerts</th>
+                                    <th>Joined</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="7" class="empty-cell">Loading users from Neon database...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 3: AQI DATA MANAGEMENT ==================== -->
+            <section class="admin-view" id="view-Data">
+                <div class="split-2col">
+                    <div class="dash-card section-panel">
+                        <div class="card-header-row">
+                            <div class="card-title-group">
+                                <i class="fas fa-microchip card-title-icon"></i>
+                                <h3>IoT Sensor Nodes &amp; Live Sync</h3>
+                            </div>
+                            <div class="toolbar-actions">
+                                <button class="btn-outline-pill" onclick="syncOpenMeteoNow()"><i class="fas fa-satellite-dish"></i> Sync Open-Meteo</button>
+                                <button class="btn-green-pill" onclick="openAddReadingModal()"><i class="fas fa-plus"></i> Add Reading</button>
+                            </div>
+                        </div>
+                        <div id="iotDevicesList" class="device-cards-stack"></div>
+                    </div>
+
+                    <div class="dash-card section-panel">
+                        <div class="card-header-row">
+                            <div class="card-title-group">
+                                <i class="fas fa-map-location-dot card-title-icon"></i>
+                                <h3>Karnataka Station Coordinates</h3>
+                            </div>
+                        </div>
+                        <div id="adminLeafletMap" class="admin-leaflet-box"></div>
+                    </div>
+                </div>
+
+                <div class="dash-card section-panel mt-16">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <i class="fas fa-database card-title-icon"></i>
+                            <h3>Recent Database Readings</h3>
+                        </div>
+                        <button class="btn-outline-pill" onclick="loadReadingsTable()"><i class="fas fa-rotate"></i> Reload</button>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>AQI</th>
+                                    <th>Category</th>
+                                    <th>PM2.5</th>
+                                    <th>CO</th>
+                                    <th>CO₂</th>
+                                    <th>Temp / Hum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="readingsTableBody">
+                                <tr><td colspan="7" class="empty-cell">Loading sensor readings...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 4: PREDICTION MANAGEMENT ==================== -->
+            <section class="admin-view" id="view-Predictions">
+                <div class="dash-card section-panel">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <i class="fas fa-brain card-title-icon"></i>
+                            <h3>AI Random Forest Forecast Control</h3>
+                        </div>
+                        <div class="toolbar-actions">
+                            <input type="text" class="search-pill-input" id="predictCityInput" value="Bengaluru" placeholder="Enter city name..." />
+                            <button class="btn-outline-pill" onclick="loadPredictionManagement()"><i class="fas fa-magnifying-glass"></i> Predict City</button>
+                            <button class="btn-green-pill" onclick="retrainModelAction()"><i class="fas fa-arrows-rotate"></i> Retrain Model</button>
+                        </div>
+                    </div>
+                    <div class="prediction-meta-grid" id="predictionMetaCards"></div>
+                    <div class="forecast-grid" id="predictionForecastCards"></div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 5: REPORTS ==================== -->
+            <section class="admin-view" id="view-Reports">
+                <div class="dash-card section-panel">
+                    <div class="card-header-row">
+                        <div class="card-title-group">
+                            <i class="fas fa-file-lines card-title-icon"></i>
+                            <h3>AQI Analytics &amp; Exportable Reports</h3>
+                        </div>
+                        <div class="toolbar-actions">
+                            <button class="btn-green-pill" onclick="exportReadingsCsv()"><i class="fas fa-file-csv"></i> Export CSV Report</button>
+                            <button class="btn-outline-pill" onclick="window.print()"><i class="fas fa-print"></i> Print Summary</button>
+                        </div>
+                    </div>
+                    <div class="report-summary-grid" id="reportSummaryStats"></div>
+                    <div class="report-chart-wrap">
+                        <canvas id="reportsCategoryChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SECTION 6: SETTINGS ==================== -->
+            <section class="admin-view" id="view-Settings">
+                <div class="split-2col">
+                    <div class="dash-card section-panel">
+                        <div class="card-header-row">
+                            <div class="card-title-group">
+                                <i class="fas fa-cloud card-title-icon"></i>
+                                <h3>Neon PostgreSQL Cloud Status</h3>
+                            </div>
+                            <button class="btn-green-pill" onclick="testNeonConnection(true)"><i class="fas fa-plug"></i> Test Connection</button>
+                        </div>
+                        <div id="neonStatusDetails" class="settings-kv-list"></div>
+                    </div>
+
+                    <div class="dash-card section-panel">
+                        <div class="card-header-row">
+                            <div class="card-title-group">
+                                <i class="fas fa-user-shield card-title-icon"></i>
+                                <h3>Administrator &amp; Mobile App</h3>
+                            </div>
+                        </div>
+                        <div class="settings-kv-list">
+                            <div class="kv-row"><span>Admin Username</span><strong>girish naik b</strong></div>
+                            <div class="kv-row"><span>Role</span><strong>System Administrator</strong></div>
+                            <div class="kv-row"><span>Auth Guard</span><strong>Enabled (Session Verified)</strong></div>
+                            <div class="kv-row"><span>Android Installer</span><a href="EcoPulse_Pollution_Monitor.apk" download="EcoPulse_Pollution_Monitor.apk" class="btn-outline-pill">Download EcoPulse APK</a></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL OVERLAY ==================== -->
+    <div class="modal-backdrop hidden" id="adminModalBackdrop">
+        <div class="admin-modal-card">
+            <div class="modal-head">
+                <h3 id="modalTitle">Action</h3>
+                <button class="modal-close-btn" onclick="closeAdminModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="toast-stack" id="toastStack"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

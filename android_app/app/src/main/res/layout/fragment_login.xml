@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_home_continuous_clean"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <!-- Upper environmental sky clouds, subtle skyline & floating leaves -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="220dp">
+
+            <ImageView
+                android:layout_width="110dp"
+                android:layout_height="48dp"
+                android:layout_alignParentStart="true"
+                android:layout_marginStart="-18dp"
+                android:layout_marginTop="24dp"
+                android:alpha="0.72"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_cloud_soft" />
+
+            <ImageView
+                android:layout_width="116dp"
+                android:layout_height="48dp"
+                android:layout_alignParentEnd="true"
+                android:layout_marginTop="18dp"
+                android:layout_marginEnd="-18dp"
+                android:alpha="0.68"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_cloud_soft" />
+
+            <ImageView
+                android:layout_width="210dp"
+                android:layout_height="68dp"
+                android:layout_alignParentEnd="true"
+                android:layout_alignParentBottom="true"
+                android:layout_marginEnd="-10dp"
+                android:layout_marginBottom="46dp"
+                android:alpha="0.28"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/ic_skyline_heritage_bottom" />
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_alignParentStart="true"
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="94dp"
+                android:alpha="0.90"
+                android:contentDescription="@null"
+                android:rotation="-18"
+                android:src="@drawable/ic_floating_leaf" />
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_alignParentEnd="true"
+                android:layout_marginTop="160dp"
+                android:layout_marginEnd="16dp"
+                android:alpha="0.88"
+                android:contentDescription="@null"
+                android:rotation="32"
+                android:src="@drawable/ic_floating_leaf" />
+        </RelativeLayout>
+
+        <!-- Main portrait column -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingTop="18dp">
+
+            <!-- 2. HEADER SECTION: EARTH + LEAF LOGO, TITLE & TAGLINE -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp">
+
+                <ImageView
+                    android:id="@+id/iv_login_earth_logo"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:contentDescription="AQI Monitor Logo"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_earth_leaf_logo" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="sans-serif-black"
+                    android:letterSpacing="-0.02"
+                    android:text="AQI Monitor"
+                    android:textColor="#081B4B"
+                    android:textSize="30sp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="40dp"
+                        android:layout_height="1dp"
+                        android:background="#8BB8DF" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="10dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Clean Air • Healthy Life"
+                        android:textColor="#114C92"
+                        android:textSize="13sp"
+                        android:textStyle="italic" />
+
+                    <View
+                        android:layout_width="40dp"
+                        android:layout_height="1dp"
+                        android:background="#8BB8DF" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 3. LARGE WHITE ROUNDED LOGIN CARD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_login_card_white"
+                android:elevation="6dp"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="22dp">
+
+                <TextView
+                    android:id="@+id/tv_login_heading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:gravity="center"
+                    android:text="Welcome Back!"
+                    android:textColor="#081B4B"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/tv_login_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="sans-serif"
+                    android:gravity="center"
+                    android:text="Login to continue."
+                    android:textColor="#475569"
+                    android:textSize="13.5sp" />
+
+                <!-- Full Name field (visible only in Sign Up mode) -->
+                <LinearLayout
+                    android:id="@+id/layout_signup_full_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_login_input_box"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_person_navy" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="20dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="#CBD5E1" />
+
+                    <EditText
+                        android:id="@+id/et_signup_full_name"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:fontFamily="sans-serif"
+                        android:hint="Full Name"
+                        android:imeOptions="actionNext"
+                        android:inputType="textPersonName|textCapWords"
+                        android:maxLength="60"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:textColor="#081B4B"
+                        android:textColorHint="#64748B"
+                        android:textSize="14.5sp" />
+                </LinearLayout>
+
+                <!-- Field 1: Phone Number / Email -->
+                <LinearLayout
+                    android:id="@+id/layout_login_identifier"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_login_input_box"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="User"
+                        android:src="@drawable/ic_person_navy" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="20dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="#CBD5E1" />
+
+                    <EditText
+                        android:id="@+id/et_email"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:fontFamily="sans-serif"
+                        android:hint="Phone Number / Email"
+                        android:imeOptions="actionNext"
+                        android:inputType="textEmailAddress"
+                        android:maxLength="80"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:textColor="#081B4B"
+                        android:textColorHint="#64748B"
+                        android:textSize="14.5sp" />
+                </LinearLayout>
+
+                <!-- Field 2: Password -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_login_input_box"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="8dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Password"
+                        android:src="@drawable/ic_lock_navy" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="20dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="#CBD5E1" />
+
+                    <EditText
+                        android:id="@+id/et_password"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:fontFamily="sans-serif"
+                        android:hint="Password"
+                        android:imeOptions="actionDone"
+                        android:inputType="textPassword"
+                        android:maxLength="64"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:textColor="#081B4B"
+                        android:textColorHint="#64748B"
+                        android:textSize="14.5sp" />
+
+                    <ImageView
+                        android:id="@+id/iv_toggle_password"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:clickable="true"
+                        android:contentDescription="Show or hide password"
+                        android:focusable="true"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_eye_off_navy" />
+                </LinearLayout>
+
+                <!-- Confirm Password field (visible only in Sign Up mode) -->
+                <LinearLayout
+                    android:id="@+id/layout_confirm_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_login_input_box"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="8dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Confirm Password"
+                        android:src="@drawable/ic_lock_navy" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="20dp"
+                        android:layout_marginHorizontal="12dp"
+                        android:background="#CBD5E1" />
+
+                    <EditText
+                        android:id="@+id/et_confirm_password"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:fontFamily="sans-serif"
+                        android:hint="Confirm Password"
+                        android:imeOptions="actionDone"
+                        android:inputType="textPassword"
+                        android:maxLength="64"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:textColor="#081B4B"
+                        android:textColorHint="#64748B"
+                        android:textSize="14.5sp" />
+
+                    <ImageView
+                        android:id="@+id/iv_toggle_confirm_password"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:clickable="true"
+                        android:contentDescription="Show or hide confirm password"
+                        android:focusable="true"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_eye_off_navy" />
+                </LinearLayout>
+
+                <!-- 4. REMEMBER ME & FORGOT PASSWORD -->
+                <LinearLayout
+                    android:id="@+id/layout_remember_forgot"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <CheckBox
+                        android:id="@+id/cb_remember_me"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#0B5EC7"
+                        android:fontFamily="sans-serif-medium"
+                        android:minWidth="0dp"
+                        android:minHeight="36dp"
+                        android:paddingStart="4dp"
+                        android:text="Remember Me"
+                        android:textColor="#081B4B"
+                        android:textSize="13sp" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/tv_forgot_password"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingVertical="6dp"
+                        android:text="Forgot Password?"
+                        android:textColor="#0B5EC7"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- 5. PRIMARY GREEN GRADIENT LOGIN BUTTON -->
+                <LinearLayout
+                    android:id="@+id/btn_login"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_login_primary_green"
+                    android:clickable="true"
+                    android:elevation="3dp"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/iv_login_btn_icon"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_login_door_white" />
+
+                    <TextView
+                        android:id="@+id/tv_login_btn_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="sans-serif-bold"
+                        android:text="Login"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <!-- OR DIVIDER -->
+                <LinearLayout
+                    android:id="@+id/layout_or_divider"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="#DCE7F2" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:fontFamily="sans-serif-bold"
+                        android:text="OR"
+                        android:textColor="#081B4B"
+                        android:textSize="12.5sp" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1"
+                        android:background="#DCE7F2" />
+                </LinearLayout>
+
+                <!-- CONTINUE WITH GOOGLE BUTTON -->
+                <LinearLayout
+                    android:id="@+id/btn_google"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_login_google_outline"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Google"
+                        android:src="@drawable/ic_google_g_logo" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Continue with Google"
+                        android:textColor="#081B4B"
+                        android:textSize="14.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- DON'T HAVE AN ACCOUNT? SIGN UP > -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="20dp">
+
+                <TextView
+                    android:id="@+id/tv_auth_switch_prompt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Don't have an account? "
+                    android:textColor="#081B4B"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_create_account"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
+                    android:paddingVertical="4dp"
+                    android:text="Sign Up  ›"
+                    android:textColor="#0B5EC7"
+                    android:textSize="13.5sp" />
+            </LinearLayout>
+
+            <!-- Flexible spacer anchors skyline/leaves illustration neatly at bottom -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="10dp" />
+
+            <!-- BOTTOM CITY SKYLINE & ENVIRONMENTAL LEAVES ILLUSTRATION -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="84dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="76dp"
+                    android:layout_gravity="bottom"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_skyline_heritage_bottom" />
+
+                <ImageView
+                    android:layout_width="76dp"
+                    android:layout_height="72dp"
+                    android:layout_gravity="bottom|start"
+                    android:layout_marginStart="-10dp"
+                    android:layout_marginBottom="-6dp"
+                    android:contentDescription="@null"
+                    android:rotation="-10"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_leaves_top" />
+
+                <ImageView
+                    android:layout_width="76dp"
+                    android:layout_height="72dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginEnd="-10dp"
+                    android:layout_marginBottom="-6dp"
+                    android:contentDescription="@null"
+                    android:rotation="10"
+                    android:scaleType="fitCenter"
+                    android:scaleX="-1"
+                    android:src="@drawable/ic_leaves_top" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
+</androidx.core.widget.NestedScrollView>

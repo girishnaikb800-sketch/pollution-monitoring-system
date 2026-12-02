@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="#FFFFFF">
+
+    <!-- Date -->
+    <TextView
+        android:id="@+id/cell_date"
+        android:layout_width="95dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="2024-12-31"
+        android:textColor="#0B2046"
+        android:textSize="12sp"
+        android:fontFamily="sans-serif-medium"
+        android:background="@drawable/bg_table_cell" />
+
+    <!-- AQI -->
+    <TextView
+        android:id="@+id/cell_aqi"
+        android:layout_width="55dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="45"
+        android:textColor="#16A34A"
+        android:textSize="12.5sp"
+        android:fontFamily="sans-serif-bold"
+        android:background="@drawable/bg_table_cell" />
+
+    <!-- PM2.5 -->
+    <TextView
+        android:id="@+id/cell_pm25"
+        android:layout_width="65dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="22.4"
+        android:textColor="#334155"
+        android:textSize="12sp"
+        android:background="@drawable/bg_table_cell" />
+
+    <!-- PM10 -->
+    <TextView
+        android:id="@+id/cell_pm10"
+        android:layout_width="65dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="45.1"
+        android:textColor="#334155"
+        android:textSize="12sp"
+        android:background="@drawable/bg_table_cell" />
+
+    <!-- CO2 -->
+    <TextView
+        android:id="@+id/cell_co2"
+        android:layout_width="65dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="420.5"
+        android:textColor="#334155"
+        android:textSize="12sp"
+        android:background="@drawable/bg_table_cell" />
+
+    <!-- NO2 -->
+    <TextView
+        android:id="@+id/cell_no2"
+        android:layout_width="65dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="25.2"
+        android:textColor="#334155"
+        android:textSize="12sp"
+        android:background="@drawable/bg_table_cell" />
+
+    <!-- Temp -->
+    <TextView
+        android:id="@+id/cell_temp"
+        android:layout_width="55dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="21.5"
+        android:textColor="#334155"
+        android:textSize="12sp"
+        android:background="@drawable/bg_table_cell" />
+
+    <!-- Humidity -->
+    <TextView
+        android:id="@+id/cell_hum"
+        android:layout_width="65dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="68.2%"
+        android:textColor="#334155"
+        android:textSize="12sp"
+        android:background="@drawable/bg_table_cell" />
+
+</LinearLayout>

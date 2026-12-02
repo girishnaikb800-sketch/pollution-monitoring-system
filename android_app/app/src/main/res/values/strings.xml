@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Name & Tagline -->
+    <string name="app_name">EcoPulse</string>
+    <string name="app_tagline">Monitor. Understand. Protect.</string>
+
+    <!-- Login Screen -->
+    <string name="tab_login">Login</string>
+    <string name="tab_signup">Sign Up</string>
+    <string name="hint_email">Email / Mobile Number</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="hint_full_name">Full Name</string>
+    <string name="btn_login">LOGIN</string>
+    <string name="btn_signup">CREATE ACCOUNT</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="or_divider">OR</string>
+    <string name="btn_google">Continue with Google</string>
+    <string name="create_account">Don\'t have an account? Create Account</string>
+    <string name="already_account">Already have an account? Login</string>
+
+    <!-- Dashboard Screen -->
+    <string name="greeting_evening">Good Evening, User 🌿</string>
+    <string name="greeting_morning">Good Morning, User 🌿</string>
+    <string name="greeting_afternoon">Good Afternoon, User 🌿</string>
+    <string name="aqi_label">AQI</string>
+    <string name="aqi_good_label">Good</string>
+    <string name="aqi_moderate_label">Moderate</string>
+    <string name="aqi_unhealthy_label">Unhealthy</string>
+    <string name="air_quality_status">Good / Breathe Safe</string>
+    <string name="air_quality_card_title">Air Quality</string>
+    <string name="pm25_label">PM2.5</string>
+    <string name="pm10_label">PM10</string>
+    <string name="co2_label">CO₂</string>
+    <string name="co_label">CO</string>
+    <string name="no2_label">NO₂</string>
+    <string name="temperature_label">Temperature</string>
+    <string name="humidity_label">Humidity</string>
+    <string name="last_updated">Last Updated</string>
+    <string name="refresh">Refresh</string>
+    <string name="motivational_text">Cleaner Air, Healthier Tomorrow</string>
+    <string name="motivational_subtext">Together we can make a difference</string>
+    <string name="unit_ugm3">μg/m³</string>
+    <string name="unit_ppm">ppm</string>
+    <string name="unit_celsius">°C</string>
+    <string name="unit_percent">%</string>
+
+    <!-- Map Screen -->
+    <string name="map_title">Live Pollution Map</string>
+    <string name="search_location">Search location…</string>
+    <string name="filter_aqi">AQI</string>
+    <string name="filter_pm25">PM2.5</string>
+    <string name="filter_co2">CO₂</string>
+    <string name="station_name">Central Park Station</string>
+    <string name="station_distance">2.4km away</string>
+    <string name="station_details">View Prediction ›</string>
+    <string name="location_btn_desc">My Location</string>
+
+    <!-- Alerts Screen -->
+    <string name="alerts_title">Alerts &amp; Notifications</string>
+    <string name="filter_all">All</string>
+    <string name="filter_air_quality">Air Quality</string>
+    <string name="filter_sensor">Sensor</string>
+    <string name="filter_system">System</string>
+    <string name="alert_high_pm25_title">High PM2.5 Level</string>
+    <string name="alert_high_pm25_desc">PM2.5 levels have exceeded safe limits in your area. Consider staying indoors.</string>
+    <string name="alert_aqi_title">AQI Exceeded Limit</string>
+    <string name="alert_aqi_desc">AQI has reached 162, which is classified as Unhealthy. Sensitive groups should avoid outdoor activities.</string>
+    <string name="alert_sensor_title">Sensor Malfunction</string>
+    <string name="alert_sensor_desc">Sensor #3 is reporting abnormal readings. Maintenance team has been notified.</string>
+    <string name="alert_good_title">Good Air Quality</string>
+    <string name="alert_good_desc">Air quality is currently Good. Great time for outdoor activities!</string>
+    <string name="badge_high">High</string>
+    <string name="badge_medium">Medium</string>
+    <string name="badge_low">Low</string>
+    <string name="badge_info">Info</string>
+
+    <!-- History Screen -->
+    <string name="history_title">History &amp; Analytics</string>
+    <string name="date_range">10 Sep 2025 – 16 Sep 2025</string>
+    <string name="tab_daily">Daily</string>
+    <string name="tab_weekly">Weekly</string>
+    <string name="tab_monthly">Monthly</string>
+    <string name="chart_aqi_trend">AQI Trend</string>
+    <string name="chart_pm25">PM2.5 Levels</string>
+    <string name="chart_co2">CO₂ Trend</string>
+    <string name="avg_label">Avg: 68</string>
+    <string name="max_label">Max: 78 μg/m³</string>
+    <string name="avg_co2_label">Avg: 462 ppm</string>
+    <string name="summary_highest">Highest Pollution</string>
+    <string name="summary_highest_value">162</string>
+    <string name="summary_average">Average AQI</string>
+    <string name="summary_average_value">68</string>
+    <string name="btn_download">Download / Export Report</string>
+    <string name="unhealthy_label">Unhealthy</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_prediction">Prediction</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Timestamps -->
+    <string name="timestamp_pm25">Today, 09:42 AM</string>
+    <string name="timestamp_aqi">Today, 08:15 AM</string>
+    <string name="timestamp_sensor">Yesterday, 11:30 PM</string>
+    <string name="timestamp_good">Today, 06:00 AM</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_bell">Notifications</string>
+    <string name="cd_profile">Profile</string>
+    <string name="cd_refresh">Refresh data</string>
+    <string name="cd_filter">Filter</string>
+    <string name="cd_calendar">Select date range</string>
+    <string name="cd_logo">EcoMonitor logo</string>
+    <string name="cd_eye_toggle">Toggle password visibility</string>
+
+    <!-- Error Messages -->
+    <string name="error_empty_email">Please enter your email or mobile number</string>
+    <string name="error_empty_password">Please enter your password</string>
+    <string name="error_invalid_email">Please enter a valid email address</string>
+    <string name="error_network">Network error. Please check your connection.</string>
+    <string name="loading">Loading…</string>
+</resources>

@@ -1,0 +1,884 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║  MASTER HOME SCREEN – Pixel-Perfect Match for media_1794068162988_9cfc1db9.jpg   ║
+║  - Light sky-blue continuous background with subtle clouds and corner leaves     ║
+║  - 100% transparent header leaves and circular notification bell with badge      ║
+║  - Air Quality Monitoring Card with green leaf badge and signal strength bars    ║
+║  - 100% transparent rounded Check AQI green pill button                          ║
+║  - Vehicle Speedometer AQI Gauge with side leaves and live Good status pill      ║
+║  - 6 Information Cards (PM2.5, PM10, CO2, NO2, Temperature, Humidity)            ║
+║  - Neon PostgreSQL Cloud Database Connection Status Card                         ║
+║  - NO empty void space at bottom                                                 ║
+║  - Fixed Bottom Navigation (Home, Map, Prediction, History, Profile)             ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+-->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:clipToPadding="false"
+    android:scrollbars="none"
+    android:overScrollMode="never"
+    android:background="@drawable/bg_home_continuous_clean">
+
+    <!-- Content Layout strictly sized to components with ZERO void space -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="12dp">
+
+            <!-- â”€â”€ 1. TOP HEADER (Hirist Image 2 reference style) â”€â”€ -->
+            <RelativeLayout
+                android:id="@+id/layout_top_header"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:background="@android:color/transparent">
+
+                <!-- Left: Profile Picture (replaces three lines / hamburger menu) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/layout_header_profile"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    app:cardCornerRadius="21dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="1.5dp"
+                    app:strokeColor="#FFFFFF"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iv_header_profile_photo"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/avatar_male"
+                        android:contentDescription="User Profile Picture" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Centre: AQI Monitor Brand Name -->
+                <TextView
+                    android:id="@+id/tv_header_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:text="AQI Monitor"
+                    android:textColor="#0B2046"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center" />
+
+                <!-- Right: Notification Bell with Circular White Background & Small Badge -->
+                <FrameLayout
+                    android:id="@+id/iv_bell"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:background="@drawable/bg_circle_white_bell"
+                    android:elevation="2dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Notifications">
+
+                    <!-- Bell Icon inside -->
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_bell_navy"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="@null" />
+
+                    <!-- Small Notification Badge (Shown only when alerts are active) -->
+                    <TextView
+                        android:id="@+id/tv_notification_badge"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginEnd="2dp"
+                        android:background="@drawable/bg_badge_red_circle"
+                        android:gravity="center"
+                        android:visibility="gone"
+                        android:text="1"
+                        android:textColor="#FFFFFF"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+            </RelativeLayout>
+
+            <!-- â”€â”€ 2. GREETING ROW (Below the new top header) â”€â”€ -->
+            <LinearLayout
+                android:id="@+id/layout_greeting_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="6dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- Left: Green environmental leaves illustration -->
+                <ImageView
+                    android:id="@+id/iv_leaves_header"
+                    android:layout_width="48dp"
+                    android:layout_height="44dp"
+                    android:src="@drawable/ic_leaves_top"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@null" />
+
+                <!-- Greeting text -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_greeting_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Good Evening,"
+                        android:textColor="#0B2046"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:id="@+id/tv_greeting"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:text="User"
+                        android:textColor="#0B2046"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-medium" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ── 2. AIR QUALITY MONITORING BANNER CARD ── -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_aq_banner"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="14dp"
+                android:layout_marginTop="6dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:strokeColor="#C8E5F9"
+                app:strokeWidth="1.5dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="12dp">
+
+                    <!-- Left: Green environmental leaf icon -->
+                    <ImageView
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:src="@drawable/ic_aq_leaf_badge_vector"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="@null" />
+
+                    <!-- Light blue divider -->
+                    <View
+                        android:layout_width="1.5dp"
+                        android:layout_height="32dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="#D1E9FA" />
+
+                    <!-- Center text -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Air Quality Monitoring"
+                            android:textColor="#0B2046"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold"
+                            android:singleLine="true" />
+
+                        <TextView
+                            android:id="@+id/tv_aq_banner_subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="📍 Locating... • Real-Time Air Quality"
+                            android:textColor="#64748B"
+                            android:textSize="11.5sp"
+                            android:singleLine="true" />
+                    </LinearLayout>
+
+                    <!-- Right: Green signal-strength icon -->
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/ic_signal_bars"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ── 3. CHECK AQI BUTTON (Crystal-Clear Native Gradient Pill) ── -->
+            <LinearLayout
+                android:id="@+id/btn_check_aqi"
+                android:layout_width="260dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_btn_check_aqi_gradient"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:elevation="3dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_check_circle_white"
+                    android:contentDescription="@null" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Check AQI"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16.5sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-medium" />
+            </LinearLayout>
+
+            <!-- ── 4. VEHICLE SPEEDOMETER AQI GAUGE CLUSTER (Pixel-Perfect Master Match) ── -->
+            <com.ecopulse.app.AqiGaugeView
+                android:id="@+id/aqi_gauge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="14dp"
+                android:layout_marginTop="6dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="AQI Speedometer" />
+
+            <View
+                android:id="@+id/layout_aqi_dial"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <!-- ── 5. POLLUTION & WEATHER CARDS (2 cols × 3 rows) ── -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:layout_marginTop="6dp">
+
+                <!-- ROW 1: PM2.5  |  PM10 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:orientation="horizontal">
+
+                    <!-- PM2.5 Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:strokeColor="#C8E5F9"
+                        app:strokeWidth="1.5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="8dp">
+
+                            <ImageView
+                                android:layout_width="38dp"
+                                android:layout_height="38dp"
+                                android:src="@drawable/master_ic_pm25"
+                                android:scaleType="fitCenter"
+                                android:contentDescription="PM2.5" />
+
+                            <View
+                                android:layout_width="1.5dp"
+                                android:layout_height="28dp"
+                                android:layout_marginStart="8dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="#D1E9FA" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="PM2.5"
+                                    android:textColor="#0B2046"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+
+                                <TextView
+                                    android:id="@+id/tv_pm25"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="19 μg/m³"
+                                    android:textColor="#0B2046"
+                                    android:textSize="13.5sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- PM10 Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:strokeColor="#C8E5F9"
+                        app:strokeWidth="1.5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="8dp">
+
+                            <ImageView
+                                android:layout_width="38dp"
+                                android:layout_height="38dp"
+                                android:src="@drawable/master_ic_pm10"
+                                android:scaleType="fitCenter"
+                                android:contentDescription="PM10" />
+
+                            <View
+                                android:layout_width="1.5dp"
+                                android:layout_height="28dp"
+                                android:layout_marginStart="8dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="#D1E9FA" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="PM10"
+                                    android:textColor="#0B2046"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+
+                                <TextView
+                                    android:id="@+id/tv_pm10"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="21 μg/m³"
+                                    android:textColor="#0B2046"
+                                    android:textSize="13.5sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <!-- ROW 2: CO₂  |  NO₂ -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="6dp">
+
+                    <!-- CO₂ Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:strokeColor="#C8E5F9"
+                        app:strokeWidth="1.5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="8dp">
+
+                            <ImageView
+                                android:layout_width="38dp"
+                                android:layout_height="38dp"
+                                android:src="@drawable/master_ic_co2"
+                                android:scaleType="fitCenter"
+                                android:contentDescription="CO2" />
+
+                            <View
+                                android:layout_width="1.5dp"
+                                android:layout_height="28dp"
+                                android:layout_marginStart="8dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="#D1E9FA" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="CO₂"
+                                    android:textColor="#0B2046"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+
+                                <TextView
+                                    android:id="@+id/tv_co2"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="427 ppm"
+                                    android:textColor="#0B2046"
+                                    android:textSize="13.5sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- NO₂ Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:strokeColor="#C8E5F9"
+                        app:strokeWidth="1.5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="8dp">
+
+                            <ImageView
+                                android:layout_width="38dp"
+                                android:layout_height="38dp"
+                                android:src="@drawable/master_ic_no2"
+                                android:scaleType="fitCenter"
+                                android:contentDescription="NO2" />
+
+                            <View
+                                android:layout_width="1.5dp"
+                                android:layout_height="28dp"
+                                android:layout_marginStart="8dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="#D1E9FA" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="NO₂"
+                                    android:textColor="#0B2046"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+
+                                <TextView
+                                    android:id="@+id/tv_no2"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="51 μg/m³"
+                                    android:textColor="#0B2046"
+                                    android:textSize="13.5sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <!-- ROW 3: Temperature  |  Humidity -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="6dp">
+
+                    <!-- Temperature Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:strokeColor="#C8E5F9"
+                        app:strokeWidth="1.5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="8dp">
+
+                            <ImageView
+                                android:layout_width="38dp"
+                                android:layout_height="38dp"
+                                android:src="@drawable/master_ic_temp"
+                                android:scaleType="fitCenter"
+                                android:contentDescription="Temperature" />
+
+                            <View
+                                android:layout_width="1.5dp"
+                                android:layout_height="28dp"
+                                android:layout_marginStart="8dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="#D1E9FA" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Temperature"
+                                    android:textColor="#0B2046"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+
+                                <TextView
+                                    android:id="@+id/tv_temperature"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="23°C"
+                                    android:textColor="#0B2046"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Humidity Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="5dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#FFFFFF"
+                        app:strokeColor="#C8E5F9"
+                        app:strokeWidth="1.5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="8dp">
+
+                            <ImageView
+                                android:layout_width="38dp"
+                                android:layout_height="38dp"
+                                android:src="@drawable/master_ic_hum"
+                                android:scaleType="fitCenter"
+                                android:contentDescription="Humidity" />
+
+                            <View
+                                android:layout_width="1.5dp"
+                                android:layout_height="28dp"
+                                android:layout_marginStart="8dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="#D1E9FA" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Humidity"
+                                    android:textColor="#0B2046"
+                                    android:textSize="12.5sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+
+                                <TextView
+                                    android:id="@+id/tv_humidity"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="81%"
+                                    android:textColor="#0B2046"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold"
+                                    android:singleLine="true" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- ── 6. NEON POSTGRESQL CLOUD DATABASE CONNECTION CARD ── -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_neon_db"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="14dp"
+                android:layout_marginTop="6dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:strokeColor="#C8E5F9"
+                app:strokeWidth="1.5dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <!-- Database Icon -->
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:src="@drawable/ic_neon_database"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="Database" />
+
+                    <View
+                        android:layout_width="1.5dp"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="#D1E9FA" />
+
+                    <!-- Details -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Neon PostgreSQL Cloud"
+                            android:textColor="#0F172A"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:singleLine="true" />
+
+                        <TextView
+                            android:id="@+id/tv_db_status_sub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Neon Serverless Cloud • 4,094 Synced"
+                            android:textColor="#047857"
+                            android:textSize="12sp"
+                            android:singleLine="true" />
+                    </LinearLayout>
+
+                    <!-- Online Badge -->
+                    <TextView
+                        android:id="@+id/tv_db_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="● Connected"
+                        android:textColor="#065F46"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/bg_badge_emerald_pill"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ── 7. OPEN-METEO AIR QUALITY OPEN API CONNECTION CARD ── -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_open_api"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="14dp"
+                android:layout_marginTop="8dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:strokeColor="#C8E5F9"
+                app:strokeWidth="1.5dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <!-- Open API Cloud Icon -->
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:src="@drawable/ic_open_api_cloud"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="Open API" />
+
+                    <View
+                        android:layout_width="1.5dp"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="#D1E9FA" />
+
+                    <!-- Details -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Open-Meteo Air Quality Open API"
+                            android:textColor="#0F172A"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:singleLine="true" />
+
+                        <TextView
+                            android:id="@+id/tv_open_api_status_sub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Atmospheric Open API • Live Real-Time"
+                            android:textColor="#047857"
+                            android:textSize="12sp"
+                            android:singleLine="true" />
+                    </LinearLayout>
+
+                    <!-- Connected Badge -->
+                    <TextView
+                        android:id="@+id/tv_open_api_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="● Connected"
+                        android:textColor="#065F46"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/bg_badge_emerald_pill"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Hidden compatibility views to prevent NPE in controller -->
+            <!-- iv_menu_drawer is now in top header -->
+            <ImageView android:id="@+id/iv_earth_hero" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <TextView android:id="@+id/tv_air_quality_status" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <TextView android:id="@+id/tv_aqi_badge" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <TextView android:id="@+id/tv_co" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <TextView android:id="@+id/tv_last_updated" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <ImageView android:id="@+id/iv_refresh" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <ImageView android:id="@+id/iv_profile" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <View android:id="@+id/dot_pm25" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <View android:id="@+id/dot_pm10" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <View android:id="@+id/dot_co2" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <View android:id="@+id/dot_co" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <View android:id="@+id/dot_no2" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            <View android:id="@+id/card_motivational" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

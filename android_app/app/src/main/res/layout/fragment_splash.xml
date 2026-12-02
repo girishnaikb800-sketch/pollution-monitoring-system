@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#2E93F6">
+
+    <!-- Full-Screen AQI Monitor Splash Image: Exact user uploaded PNG, edge-to-edge -->
+    <ImageView
+        android:id="@+id/iv_splash_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_splash_aqi_monitor"
+        android:contentDescription="AQI Monitor Splash Screen" />
+
+</FrameLayout>

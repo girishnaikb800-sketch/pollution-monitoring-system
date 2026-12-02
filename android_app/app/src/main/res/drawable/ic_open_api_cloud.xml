@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="38dp"
+    android:height="38dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Soft cyan-blue background circle -->
+    <path
+        android:fillColor="#E0F2FE"
+        android:pathData="M24,24m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0" />
+
+    <!-- Atmospheric Cloud Body -->
+    <path
+        android:fillColor="#0284C7"
+        android:pathData="M18.5,33h14.5c4.14,0 7.5,-3.36 7.5,-7.5c0,-3.87 -2.93,-7.05 -6.74,-7.45C32.84,13.48 28.84,10 24,10c-4.97,0 -9.11,3.61 -9.89,8.44C10.29,19.04 7.5,22.25 7.5,26.17c0,3.77 3.06,6.83 6.83,6.83h4.17z" />
+
+    <!-- Satellite / Open API signal pulses -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M16,27h16" />
+
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M20,22h8" />
+
+    <!-- Open API Green Sparkle / Leaf -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M34,16c0,0 -1,4 -4,5c0,0 4,0 5,-4z" />
+</vector>
