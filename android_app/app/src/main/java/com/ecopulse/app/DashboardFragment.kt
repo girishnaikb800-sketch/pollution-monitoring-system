@@ -226,9 +226,7 @@ class DashboardFragment : Fragment() {
         // Header bell icon clears badge, marks alerts read, and navigates to Alerts
         view.findViewById<View>(R.id.iv_bell)?.setOnClickListener {
             try {
-                val prefs = context?.getSharedPreferences("ecopulse_prefs", Context.MODE_PRIVATE)
-                val curCount = prefs?.getInt("last_alert_count", 0) ?: 0
-                prefs?.edit()?.putInt("ack_alert_count", curCount)?.apply()
+                AqiAlertManager.markAllRead(context)
                 tvNotificationBadge?.visibility = View.GONE
                 findNavController().navigate(R.id.alertsFragment)
             } catch (e: Exception) {
@@ -726,25 +724,19 @@ class DashboardFragment : Fragment() {
                 }
             }
 
-            // Dynamic notification badge update - hides once user opens Bell until a new higher alert arrives
-            val alertCount = (if (aqi > 100) 1 else 0) +
-                             (if (pm25 > 60) 1 else 0) +
-                             (if (pm10 > 100) 1 else 0) +
-                             (if (no2 > 80) 1 else 0)
-            val prefs = context?.getSharedPreferences("ecopulse_prefs", Context.MODE_PRIVATE)
-            prefs?.edit()?.putInt("last_alert_count", alertCount)?.apply()
-            if (alertCount == 0) {
-                prefs?.edit()?.putInt("ack_alert_count", 0)?.apply()
-                tvNotificationBadge?.visibility = View.GONE
-            } else {
-                val ackCount = prefs?.getInt("ack_alert_count", 0) ?: 0
-                if (alertCount > ackCount) {
-                    tvNotificationBadge?.visibility = View.VISIBLE
-                    tvNotificationBadge?.text = alertCount.toString()
-                } else {
-                    tvNotificationBadge?.visibility = View.GONE
-                }
-            }
+            // Dynamic notification badge update & system alert
+            val locText = tvAqBannerSubtitle?.text?.toString()?.takeIf { it.isNotBlank() } ?: "Bengaluru"
+            AqiAlertManager.updateLatestAlerts(
+                context = context,
+                aqi = aqi.toInt(),
+                pm25 = pm25.toDouble(),
+                pm10 = pm10.toDouble(),
+                no2 = no2.toDouble(),
+                co2 = co2.toDouble(),
+                co = co.toDouble(),
+                location = locText
+            )
+            AqiAlertManager.updateBadgeView(context, tvNotificationBadge)
 
             val timeStr = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date())
             tvDbStatusSub?.text = "Neon Cloud • 4,094 Synced ($timeStr)"
