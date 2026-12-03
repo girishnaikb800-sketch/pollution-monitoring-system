@@ -3,7 +3,13 @@ import time
 import json
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
+
+HISTORY_RETENTION_DAYS = 20
+
+
+def _history_cutoff_iso(days: int = HISTORY_RETENTION_DAYS) -> str:
+    return (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%dT00:00:00")
 
 # Neon PostgreSQL Database Connection URL
 NEON_DB_URL = os.environ.get(
@@ -218,6 +224,9 @@ def insert_reading(co, co2, pm25, temp, hum, aqi, aqi_category, latitude, longit
             WHERE device_id = %s;
         """, (timestamp, co, co2, temp, hum, aqi, aqi_category, device_id))
 
+        # Keep a rolling 20-day window in readings
+        cur.execute("DELETE FROM readings WHERE timestamp < %s;", (_history_cutoff_iso(),))
+
         neon_conn.commit()
         return row_id
     finally:
@@ -301,7 +310,10 @@ def get_history(limit=50):
     if neon_conn:
         try:
             cur = neon_conn.cursor(cursor_factory=RealDictCursor)
-            cur.execute("SELECT * FROM readings ORDER BY id DESC LIMIT %s", (limit,))
+            cur.execute(
+                "SELECT * FROM readings WHERE timestamp >= %s ORDER BY id DESC LIMIT %s",
+                (_history_cutoff_iso(), limit),
+            )
             rows = cur.fetchall()
             raw_rows = [dict(r) for r in reversed(rows)]
         except Exception as e:
