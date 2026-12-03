@@ -222,8 +222,21 @@ class AqiHistoryDbHelper private constructor(private val appContext: Context) :
                 put("longitude", longitude)
             }
             db.insert("readings", null, cv)
+            pruneOldReadings(db)
         } catch (_: Exception) {
             // Ignore transient storage errors
+        }
+    }
+
+    private fun pruneOldReadings(db: android.database.sqlite.SQLiteDatabase, days: Int = 20) {
+        try {
+            val cutoffCal = java.util.Calendar.getInstance().apply {
+                add(java.util.Calendar.DAY_OF_YEAR, -days)
+            }
+            val cutoffDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cutoffCal.time)
+            db.delete("readings", "length(timestamp) >= 10 AND substr(timestamp, 1, 10) < ?", arrayOf(cutoffDate))
+        } catch (_: Exception) {
+            // Ignore prune failure
         }
     }
 
@@ -275,17 +288,22 @@ class AqiHistoryDbHelper private constructor(private val appContext: Context) :
 
     fun getDailyAggregates(daysLimit: Int): List<DailyAggregate> {
         val list = mutableListOf<DailyAggregate>()
+        val effectiveLimit = minOf(daysLimit, 20)
         try {
             val db = readableDatabase
+            val cutoffCal = java.util.Calendar.getInstance().apply {
+                add(java.util.Calendar.DAY_OF_YEAR, -20)
+            }
+            val cutoffDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cutoffCal.time)
             val sql = """
                 SELECT substr(timestamp, 1, 10) AS dt, COUNT(*) AS cnt, ROUND(AVG(aqi)) AS avg_aqi
                 FROM readings
-                WHERE length(timestamp) >= 10
+                WHERE length(timestamp) >= 10 AND substr(timestamp, 1, 10) >= ?
                 GROUP BY dt
                 ORDER BY dt DESC
                 LIMIT ?
             """.trimIndent()
-            db.rawQuery(sql, arrayOf(daysLimit.toString())).use { cur ->
+            db.rawQuery(sql, arrayOf(cutoffDate, effectiveLimit.toString())).use { cur ->
                 while (cur.moveToNext()) {
                     val dt = cur.getString(0) ?: continue
                     val cnt = cur.getInt(1)
