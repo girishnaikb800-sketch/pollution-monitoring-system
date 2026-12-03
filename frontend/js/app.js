@@ -841,41 +841,6 @@ function stopAdminLiveSync() {
     }
 }
 
-const CACHED_USERS_KEY = "ecopulse_cached_users_v1";
-
-const DEFAULT_SYSTEM_USERS = [
-    {
-        account_key: "devika@ecopulse.io",
-        identifier: "devika@ecopulse.io",
-        full_name: "DEVIKA",
-        email: "devika@ecopulse.io",
-        location: "Bengaluru, Karnataka",
-        auth_provider: "neon_cloud",
-        notifications_enabled: true,
-        created_at: new Date(Date.now() - 3600000 * 24).toISOString()
-    },
-    {
-        account_key: "giri@ecopulse.io",
-        identifier: "giri@ecopulse.io",
-        full_name: "GIRI",
-        email: "giri@ecopulse.io",
-        location: "Bengaluru, Karnataka",
-        auth_provider: "neon_cloud",
-        notifications_enabled: true,
-        created_at: new Date(Date.now() - 3600000 * 18).toISOString()
-    },
-    {
-        account_key: "test@ecopulse.io",
-        identifier: "test@ecopulse.io",
-        full_name: "Test User",
-        email: "test@ecopulse.io",
-        location: "Mysuru, Karnataka",
-        auth_provider: "neon_cloud",
-        notifications_enabled: true,
-        created_at: new Date(Date.now() - 3600000 * 8).toISOString()
-    }
-];
-
 async function loadUsersTable(manual = false) {
     const refreshIcons = [
         document.getElementById("usersRefreshIcon"),
@@ -883,37 +848,21 @@ async function loadUsersTable(manual = false) {
     ].filter(Boolean);
     if (manual) refreshIcons.forEach((i) => i.classList.add("fa-spin"));
 
-    // 1. Instant cache render: load cached users immediately in 0ms
-    if (!cachedUsers.length) {
-        try {
-            const localSaved = localStorage.getItem(CACHED_USERS_KEY);
-            if (localSaved) {
-                const parsed = JSON.parse(localSaved);
-                if (Array.isArray(parsed) && parsed.length) {
-                    cachedUsers = parsed;
-                }
-            }
-        } catch (_) {}
+    // 1. Render current in-memory users if already loaded
+    if (cachedUsers.length) {
+        renderUsersRows(cachedUsers);
+        const totalElMem = document.getElementById("kpiTotalUsers");
+        if (totalElMem) totalElMem.textContent = cachedUsers.length.toLocaleString();
     }
-
-    if (!cachedUsers.length) {
-        cachedUsers = [...DEFAULT_SYSTEM_USERS];
-    }
-
-    renderUsersRows(cachedUsers);
     const totalEl = document.getElementById("kpiTotalUsers");
-    if (totalEl) totalEl.textContent = cachedUsers.length.toLocaleString();
 
     // 2. Fetch live users from Backend
     try {
         const res = await fetch(`${API_BASE}/api/admin/users?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
             const payload = await res.json();
-            if (payload.users && Array.isArray(payload.users) && payload.users.length) {
+            if (payload.users && Array.isArray(payload.users)) {
                 cachedUsers = payload.users;
-                try {
-                    localStorage.setItem(CACHED_USERS_KEY, JSON.stringify(cachedUsers));
-                } catch (_) {}
                 renderUsersRows(cachedUsers);
                 if (totalEl) totalEl.textContent = cachedUsers.length.toLocaleString();
                 if (manual) showToast(`Synced ${cachedUsers.length} users with Backend DB`);
@@ -948,11 +897,8 @@ async function loadUsersTable(manual = false) {
         });
         if (neonRes.ok) {
             const neonData = await neonRes.json();
-            if (neonData && Array.isArray(neonData.rows) && neonData.rows.length) {
+            if (neonData && Array.isArray(neonData.rows)) {
                 cachedUsers = neonData.rows;
-                try {
-                    localStorage.setItem(CACHED_USERS_KEY, JSON.stringify(cachedUsers));
-                } catch (_) {}
                 renderUsersRows(cachedUsers);
                 if (totalEl) totalEl.textContent = cachedUsers.length.toLocaleString();
                 if (manual) showToast(`Synced ${cachedUsers.length} users directly from Neon Cloud DB`);
@@ -1050,9 +996,6 @@ async function submitNewUser(event) {
         created_at: new Date().toISOString()
     };
     cachedUsers = [newUser, ...cachedUsers.filter((u) => u.account_key !== key && u.identifier !== identifier)];
-    try {
-        localStorage.setItem(CACHED_USERS_KEY, JSON.stringify(cachedUsers));
-    } catch (_) {}
     renderUsersRows(cachedUsers);
     const totalEl = document.getElementById("kpiTotalUsers");
     if (totalEl) totalEl.textContent = cachedUsers.length.toLocaleString();
@@ -1078,23 +1021,45 @@ async function submitNewUser(event) {
 async function deleteUser(encodedKey) {
     if (!confirm("Delete this user account and profile permanently?")) return;
     const cleanKey = decodeURIComponent(encodedKey);
-    // 1. INSTANT OPTIMISTIC UPDATE: Remove user in < 1 millisecond
     cachedUsers = cachedUsers.filter(u => u.account_key !== cleanKey && u.account_key !== encodedKey && u.identifier !== cleanKey);
-    try {
-        localStorage.setItem(CACHED_USERS_KEY, JSON.stringify(cachedUsers));
-    } catch (_) {}
     renderUsersRows(cachedUsers);
     const totalEl = document.getElementById("kpiTotalUsers");
     if (totalEl) totalEl.textContent = cachedUsers.length.toLocaleString();
-    showToast("User removed instantly (<1ms)");
 
-    // 2. Asynchronous background network sync
+    let deletedOk = false;
     try {
-        await fetch(`${API_BASE}/api/admin/users/${encodeURIComponent(cleanKey)}?t=${Date.now()}`, { 
+        const res = await fetch(`${API_BASE}/api/admin/users/${encodeURIComponent(cleanKey)}?t=${Date.now()}`, {
             method: "DELETE",
-            cache: "no-store" 
+            cache: "no-store"
         });
+        if (res.ok) deletedOk = true;
     } catch (_) {}
+
+    if (!deletedOk) {
+        try {
+            const safe = cleanKey.replace(/'/g, "''");
+            const neonDeleteSql = `
+                DELETE FROM user_profiles WHERE account_key = '${safe}' OR email = '${safe}';
+                DELETE FROM user_accounts WHERE account_key = '${safe}' OR identifier = '${safe}';
+            `;
+            const neonRes = await fetch("https://ep-soft-brook-b30hvtau-pooler.c-4.ap-southeast-1.aws.neon.tech/sql", {
+                method: "POST",
+                headers: {
+                    "Neon-Connection-String": "postgresql://neondb_owner:npg_xdRPS7mJas0M@ep-soft-brook-b30hvtau-pooler.c-4.ap-southeast-1.aws.neon.tech/neondb?sslmode=require",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ query: neonDeleteSql })
+            });
+            if (neonRes.ok) deletedOk = true;
+        } catch (_) {}
+    }
+
+    if (deletedOk) {
+        showToast("User deleted from Neon DB");
+    } else {
+        showToast("Failed to delete user from Neon DB", "error");
+        loadUsersTable(false);
+    }
 }
 
 /* ==================== AQI DATA MANAGEMENT ==================== */
@@ -1124,16 +1089,9 @@ async function loadIoTDevices() {
         const res = await fetch(`${API_BASE}/api/devices`);
         if (res.ok) {
             devices = await res.json();
-            try { localStorage.setItem(IOT_DEVICES_KEY, JSON.stringify(devices)); } catch (_) {}
         }
     } catch (_) {}
 
-    if (!devices || !devices.length) {
-        try {
-            const saved = localStorage.getItem(IOT_DEVICES_KEY);
-            if (saved) devices = JSON.parse(saved);
-        } catch (_) {}
-    }
     if (!devices || !devices.length) {
         devices = [...DEFAULT_IOT_DEVICES];
     }
@@ -1157,24 +1115,18 @@ async function loadIoTDevices() {
 }
 
 async function toggleDeviceNode(deviceId, nextState) {
-    // 1. Instant local toggle in 0ms
-    try {
-        const saved = localStorage.getItem(IOT_DEVICES_KEY);
-        let list = saved ? JSON.parse(saved) : [...DEFAULT_IOT_DEVICES];
-        list = list.map(d => d.device_id === deviceId ? { ...d, is_active: nextState } : d);
-        localStorage.setItem(IOT_DEVICES_KEY, JSON.stringify(list));
-    } catch (_) {}
-    showToast(`${deviceId} set to ${nextState ? "ACTIVE" : "STANDBY"}`);
-    loadIoTDevices();
-
-    // 2. Background sync to backend
+    // Sync directly to backend / Neon DB
     try {
         await fetch(`${API_BASE}/api/device/toggle_active`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ device_id: deviceId, is_active: nextState })
         });
-    } catch (_) {}
+        showToast(`${deviceId} set to ${nextState ? "ACTIVE" : "STANDBY"}`);
+        loadIoTDevices();
+    } catch (_) {
+        showToast("Failed to update device in Neon DB", "error");
+    }
 }
 
 async function syncOpenMeteoNow() {
