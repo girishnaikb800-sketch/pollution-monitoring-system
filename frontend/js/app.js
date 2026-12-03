@@ -234,7 +234,13 @@ function handleAdminLogout() {
 }
 
 function toggleAdminSidebar() {
-    document.getElementById("adminSidebar").classList.toggle("collapsed");
+    const sidebar = document.getElementById("adminSidebar");
+    if (!sidebar) return;
+    if (window.innerWidth <= 900) {
+        sidebar.classList.toggle("mobile-open");
+    } else {
+        sidebar.classList.toggle("collapsed");
+    }
 }
 
 function toggleAdminMenu(forceState) {
@@ -251,6 +257,9 @@ function switchAdminSection(sectionName, btnElement) {
         btn.classList.remove("active");
     });
     if (btnElement) btnElement.classList.add("active");
+    if (window.innerWidth <= 900) {
+        document.getElementById("adminSidebar")?.classList.remove("mobile-open");
+    }
 
     document.querySelectorAll(".admin-view").forEach((view) => {
         view.classList.remove("active");
