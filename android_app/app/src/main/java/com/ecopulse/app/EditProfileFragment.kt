@@ -148,6 +148,8 @@ class EditProfileFragment : Fragment() {
         }
 
         root.findViewById<View>(R.id.iv_bell_edit_profile).setOnClickListener {
+            AqiAlertManager.markAllRead(context)
+            tvBellBadge.visibility = View.GONE
             findNavController().navigate(R.id.alertsFragment)
         }
 
@@ -379,25 +381,6 @@ class EditProfileFragment : Fragment() {
     private fun updateBellBadge(notificationsEnabledOverride: Boolean? = null) {
         val ctx = context ?: return
         val enabled = notificationsEnabledOverride ?: switchNotifications.isChecked
-        if (!enabled) {
-            tvBellBadge.visibility = View.GONE
-            return
-        }
-
-        val latest = AqiHistoryDbHelper.getInstance(ctx).getRecentRecords(1).firstOrNull()
-        var alertCount = 0
-        if (latest != null) {
-            if (latest.aqi > 100) alertCount++
-            if (latest.pm25 > 35.0) alertCount++
-            if (latest.co2 > 1000.0) alertCount++
-            if (latest.co > 9.0) alertCount++
-        }
-
-        if (alertCount > 0) {
-            tvBellBadge.text = alertCount.toString()
-            tvBellBadge.visibility = View.VISIBLE
-        } else {
-            tvBellBadge.visibility = View.GONE
-        }
+        AqiAlertManager.updateBadgeView(ctx, tvBellBadge, enabled)
     }
 }
