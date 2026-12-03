@@ -1,5 +1,5 @@
-// Production Render Backend URL (update if your Render service name differs)
-const RENDER_BACKEND_URL = "https://ecopulse-backend.onrender.com";
+// Production Render Backend URL
+const RENDER_BACKEND_URL = "https://pollution-monitoring-system-3svs.onrender.com";
 
 function resolveApiBase() {
     const params = new URLSearchParams(window.location.search);
