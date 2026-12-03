@@ -254,7 +254,7 @@ class HistoryFragment : Fragment() {
             val popup = PopupMenu(ctx, anchor)
             popup.menu.add(0, 7, 0, "Last 7 Days")
             popup.menu.add(0, 14, 1, "Last 14 Days")
-            popup.menu.add(0, 30, 2, "Last 30 Days")
+            popup.menu.add(0, 20, 2, "Last 20 Days")
             popup.setOnMenuItemClickListener { item ->
                 if (selectedDays != item.itemId) {
                     selectedDays = item.itemId
