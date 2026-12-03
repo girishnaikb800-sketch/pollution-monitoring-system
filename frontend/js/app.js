@@ -2764,21 +2764,44 @@ async function fetchOpenMeteoHistoryRows(lat = activePublicLat, lon = activePubl
     }
 }
 
-// History Table with Neon Cloud, Backend, and Open-Meteo 20-Day Rolling Window
+// History Table with Neon Cloud + Open-Meteo 20-Day Continuous Daily Window (1 row per date)
 loadPublicHistoryTab = async function () {
-    let rows = [];
-    const neonRows = await fetchLatestReadingsFromNeon(120);
+    let dbRows = [];
+    const neonRows = await fetchLatestReadingsFromNeon(200);
     if (neonRows.length) {
-        rows = filterRowsLast20Days(neonRows);
+        dbRows = filterRowsLast20Days(neonRows);
     } else {
         try {
-            const res = await fetchWithTimeout(`${API_BASE}/api/reading/history?limit=120`, 2500);
-            if (res.ok) rows = filterRowsLast20Days((await res.json()).reverse());
+            const res = await fetchWithTimeout(`${API_BASE}/api/reading/history?limit=200`, 2500);
+            if (res.ok) dbRows = filterRowsLast20Days((await res.json()).reverse());
         } catch (_) {}
     }
-    if (!rows.length) {
-        rows = await fetchOpenMeteoHistoryRows(activePublicLat, activePublicLon, activePublicLabel);
+
+    // Keep only the latest reading per date (prevents duplicate same-day rows like 11:46 x10)
+    const byDate = new Map();
+    dbRows.forEach((r) => {
+        const d = String(r.timestamp || "").slice(0, 10);
+        if (d && !byDate.has(d)) {
+            byDate.set(d, r);
+        }
+    });
+
+    // Fill any missing dates in the rolling 20-day window using Open-Meteo daily history
+    if (byDate.size < 20) {
+        const omRows = await fetchOpenMeteoHistoryRows(activePublicLat, activePublicLon, activePublicLabel);
+        omRows.forEach((r) => {
+            const d = String(r.timestamp || "").slice(0, 10);
+            if (d && !byDate.has(d)) {
+                byDate.set(d, r);
+            }
+        });
     }
+
+    const rows = Array.from(byDate.entries())
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .slice(0, 20)
+        .map(([, r]) => r);
+
     cachedPublicHistoryRows = rows;
     renderPublicHistoryRows(rows);
     renderPublicHistoryChart(rows);
