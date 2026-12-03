@@ -195,6 +195,8 @@ class HistoryFragment : Fragment() {
 
         view.findViewById<View>(R.id.iv_bell_history)?.setOnClickListener {
             try {
+                AqiAlertManager.markAllRead(context)
+                tvNotificationBadge?.visibility = View.GONE
                 findNavController().navigate(R.id.alertsFragment)
             } catch (_: Exception) {
             }
@@ -554,22 +556,7 @@ class HistoryFragment : Fragment() {
     }
 
     private fun bindNotificationBadge(latest: AqiHistoryDbHelper.AqiRecord?) {
-        val badge = tvNotificationBadge ?: return
-        if (latest == null) {
-            badge.visibility = View.GONE
-            return
-        }
-        val alertCount = (if (latest.aqi > 100) 1 else 0) +
-            (if (latest.pm25 > 35.0) 1 else 0) +
-            (if (latest.co2 > 1000.0) 1 else 0) +
-            (if (latest.co > 9.0) 1 else 0)
-
-        if (alertCount > 0) {
-            badge.visibility = View.VISIBLE
-            badge.text = alertCount.toString()
-        } else {
-            badge.visibility = View.GONE
-        }
+        AqiAlertManager.updateBadgeView(context, tvNotificationBadge)
     }
 
     private fun bindStatisticsTab(stats: AqiHistoryDbHelper.OverallStats) {
