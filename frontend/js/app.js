@@ -2706,11 +2706,19 @@ loadPublicForecast = async function () {
     }
 };
 
+function filterRowsLast20Days(rows) {
+    const cutoff = new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    return (Array.isArray(rows) ? rows : []).filter((r) => {
+        const d = String(r.timestamp || "").slice(0, 10);
+        return !d || d >= cutoff;
+    });
+}
+
 async function fetchOpenMeteoHistoryRows(lat = activePublicLat, lon = activePublicLon, locName = activePublicLabel) {
     try {
         const [aqRes, wxRes] = await Promise.all([
-            fetchWithTimeout(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi&past_days=2&forecast_days=1&timezone=auto`, 5000),
-            fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m&past_days=2&forecast_days=1&timezone=auto`, 5000).catch(() => null)
+            fetchWithTimeout(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi&past_days=20&forecast_days=1&timezone=auto`, 5000),
+            fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m&past_days=20&forecast_days=1&timezone=auto`, 5000).catch(() => null)
         ]);
         if (!aqRes || !aqRes.ok) return [];
         const aq = await aqRes.json();
@@ -2719,7 +2727,10 @@ async function fetchOpenMeteoHistoryRows(lat = activePublicLat, lon = activePubl
         const hWx = wx.hourly || {};
         const times = Array.isArray(hAq.time) ? hAq.time : [];
         const rows = [];
-        for (let i = times.length - 1; i >= 0 && rows.length < 48; i--) {
+        const seenDates = new Set();
+        for (let i = times.length - 1; i >= 0 && rows.length < 20; i--) {
+            const dateKey = String(times[i] || "").slice(0, 10);
+            if (seenDates.has(dateKey)) continue;
             const pm25 = Number(hAq.pm2_5?.[i] ?? 0);
             const pm10 = Number(hAq.pm10?.[i] ?? 0);
             const no2 = Number(hAq.nitrogen_dioxide?.[i] ?? 0);
@@ -2728,6 +2739,7 @@ async function fetchOpenMeteoHistoryRows(lat = activePublicLat, lon = activePubl
             const coPpm = Math.max(0.1, Number(((hAq.carbon_monoxide?.[i] ?? 400) / 1145).toFixed(2)));
             const usAqi = Number(hAq.us_aqi?.[i] ?? 42);
             if (!pm25 && !pm10 && !usAqi) continue;
+            seenDates.add(dateKey);
             const aqi = calcCpcbMultiAqi({ pm25, pm10, no2, coPpm, so2, o3, usAqi });
             const co2 = Number((405 + (coPpm * 25) + (no2 * 0.35) + (aqi * 0.2)).toFixed(1));
             rows.push({
@@ -2746,22 +2758,22 @@ async function fetchOpenMeteoHistoryRows(lat = activePublicLat, lon = activePubl
                 hum: Number(hWx.relative_humidity_2m?.[i] ?? 62.0)
             });
         }
-        return rows;
+        return filterRowsLast20Days(rows);
     } catch (_) {
         return [];
     }
 }
 
-// History Table with Neon Cloud, Backend, and Open-Meteo 48h Historical Fallback
+// History Table with Neon Cloud, Backend, and Open-Meteo 20-Day Rolling Window
 loadPublicHistoryTab = async function () {
     let rows = [];
-    const neonRows = await fetchLatestReadingsFromNeon(60);
+    const neonRows = await fetchLatestReadingsFromNeon(120);
     if (neonRows.length) {
-        rows = neonRows;
+        rows = filterRowsLast20Days(neonRows);
     } else {
         try {
-            const res = await fetchWithTimeout(`${API_BASE}/api/reading/history?limit=60`, 2500);
-            if (res.ok) rows = (await res.json()).reverse();
+            const res = await fetchWithTimeout(`${API_BASE}/api/reading/history?limit=120`, 2500);
+            if (res.ok) rows = filterRowsLast20Days((await res.json()).reverse());
         } catch (_) {}
     }
     if (!rows.length) {
