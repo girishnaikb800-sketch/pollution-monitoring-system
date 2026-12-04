@@ -241,14 +241,18 @@ class AqiHistoryDbHelper private constructor(private val appContext: Context) :
     }
 
     @Synchronized
-    fun mergeRemoteHistory(jsonArray: JSONArray) {
+    fun mergeRemoteHistory(jsonArray: JSONArray, skipIfDateExists: Boolean = false) {
         if (jsonArray.length() == 0) return
         try {
             val db = writableDatabase
             val existingTimestamps = HashSet<String>()
+            val existingDates = HashSet<String>()
             db.rawQuery("SELECT timestamp FROM readings ORDER BY id DESC LIMIT 400", null).use { cur ->
                 while (cur.moveToNext()) {
-                    cur.getString(0)?.let { existingTimestamps.add(it) }
+                    cur.getString(0)?.let { ts ->
+                        existingTimestamps.add(ts)
+                        if (ts.length >= 10) existingDates.add(ts.substring(0, 10))
+                    }
                 }
             }
 
@@ -258,6 +262,8 @@ class AqiHistoryDbHelper private constructor(private val appContext: Context) :
                     val obj = jsonArray.optJSONObject(i) ?: continue
                     val ts = obj.optString("timestamp", "")
                     if (ts.isBlank() || existingTimestamps.contains(ts)) continue
+                    val dateKey = if (ts.length >= 10) ts.substring(0, 10) else ""
+                    if (skipIfDateExists && dateKey.isNotEmpty() && existingDates.contains(dateKey)) continue
 
                     val aqi = obj.optInt("aqi", 0)
                     if (aqi <= 0) continue
@@ -276,13 +282,33 @@ class AqiHistoryDbHelper private constructor(private val appContext: Context) :
                     }
                     db.insert("readings", null, cv)
                     existingTimestamps.add(ts)
+                    if (dateKey.isNotEmpty()) existingDates.add(dateKey)
                 }
                 db.setTransactionSuccessful()
             } finally {
                 db.endTransaction()
             }
+            pruneOldReadings(db)
         } catch (_: Exception) {
             // Ignore merge failure
+        }
+    }
+
+    fun getDistinctDateCountLast20Days(): Int {
+        return try {
+            val db = readableDatabase
+            val cutoffCal = java.util.Calendar.getInstance().apply {
+                add(java.util.Calendar.DAY_OF_YEAR, -20)
+            }
+            val cutoffDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cutoffCal.time)
+            db.rawQuery(
+                "SELECT COUNT(DISTINCT substr(timestamp, 1, 10)) FROM readings WHERE length(timestamp) >= 10 AND substr(timestamp, 1, 10) >= ?",
+                arrayOf(cutoffDate)
+            ).use { cur ->
+                if (cur.moveToFirst()) cur.getInt(0) else 0
+            }
+        } catch (_: Exception) {
+            0
         }
     }
 
@@ -375,6 +401,51 @@ class AqiHistoryDbHelper private constructor(private val appContext: Context) :
         }
 
         return SummaryMetrics(avgAqi, totalChecks, weeklyChangePct, totalDbRecords)
+    }
+
+    fun getDailyRecentRecords(limit: Int = 20): List<AqiRecord> {
+        val list = mutableListOf<AqiRecord>()
+        val seenDates = HashSet<String>()
+        try {
+            val db = readableDatabase
+            val cutoffCal = java.util.Calendar.getInstance().apply {
+                add(java.util.Calendar.DAY_OF_YEAR, -20)
+            }
+            val cutoffDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cutoffCal.time)
+            val sql = """
+                SELECT id, timestamp, co, co2, pm25, temp, hum, aqi, aqi_category, latitude, longitude
+                FROM readings
+                WHERE length(timestamp) >= 10 AND substr(timestamp, 1, 10) >= ?
+                ORDER BY timestamp DESC, id DESC
+                LIMIT 250
+            """.trimIndent()
+            db.rawQuery(sql, arrayOf(cutoffDate)).use { cur ->
+                while (cur.moveToNext() && list.size < limit) {
+                    val ts = cur.getString(1) ?: ""
+                    val dt = if (ts.length >= 10) ts.substring(0, 10) else ts
+                    if (seenDates.contains(dt)) continue
+                    seenDates.add(dt)
+                    list.add(
+                        AqiRecord(
+                            id = cur.getLong(0),
+                            timestamp = ts,
+                            co = cur.getDouble(2),
+                            co2 = cur.getDouble(3),
+                            pm25 = cur.getDouble(4),
+                            temp = cur.getDouble(5),
+                            hum = cur.getDouble(6),
+                            aqi = cur.getInt(7),
+                            aqiCategory = cur.getString(8) ?: "",
+                            latitude = cur.getDouble(9),
+                            longitude = cur.getDouble(10)
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            // Return empty
+        }
+        return list
     }
 
     fun getRecentRecords(limit: Int = 25): List<AqiRecord> {

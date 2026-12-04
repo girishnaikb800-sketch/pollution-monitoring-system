@@ -1,5 +1,6 @@
 package com.ecopulse.app
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
@@ -44,6 +45,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
+import org.json.JSONObject
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -54,12 +56,12 @@ import kotlin.math.roundToInt
 
 class HistoryFragment : Fragment() {
 
-    private var BASE_URL = "http://10.7.6.151:8000"
+    private var BASE_URL = "https://pollution-monitoring-system-3svs.onrender.com"
 
     private val handler = Handler(Looper.getMainLooper())
     private val httpClient = OkHttpClient.Builder()
-        .connectTimeout(4, TimeUnit.SECONDS)
-        .readTimeout(4, TimeUnit.SECONDS)
+        .connectTimeout(8, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
         .build()
 
     // Tabs & Views
@@ -334,7 +336,7 @@ class HistoryFragment : Fragment() {
             val db = AqiHistoryDbHelper.getInstance(ctx)
             val summary = db.getSummaryMetrics(days)
             val dailyAggs = db.getDailyAggregates(days)
-            val recentRecords = db.getRecentRecords(20)
+            val recentRecords = db.getDailyRecentRecords(20)
             val overallStats = db.getOverallStatistics()
 
             handler.post {
@@ -351,29 +353,217 @@ class HistoryFragment : Fragment() {
     private fun syncRemoteHistory() {
         val ctx = context?.applicationContext ?: return
         Thread {
+            val db = AqiHistoryDbHelper.getInstance(ctx)
+            var updated = false
             try {
                 val req = Request.Builder()
-                    .url("$BASE_URL/api/reading/history?limit=150")
+                    .url("$BASE_URL/api/reading/history?limit=200")
                     .get()
                     .build()
                 httpClient.newCall(req).execute().use { resp ->
                     if (resp.isSuccessful) {
-                        val body = resp.body?.string() ?: return@use
+                        val body = resp.body?.string() ?: ""
                         if (body.trimStart().startsWith("[")) {
                             val arr = JSONArray(body)
-                            AqiHistoryDbHelper.getInstance(ctx).mergeRemoteHistory(arr)
-                            handler.post {
-                                if (isAdded && view != null) {
-                                    loadDatabaseAndRender()
-                                }
-                            }
+                            db.mergeRemoteHistory(arr)
+                            updated = true
                         }
                     }
                 }
             } catch (_: Exception) {
-                // Offline or backend unreachable: local seeded DB continues serving cleanly
+                // Backend unreachable or sleeping: continue to Open-Meteo 20-day backfill
+            }
+
+            // Fill any missing dates in the rolling 20-day window from Open-Meteo (matching web dashboard)
+            if (db.getDistinctDateCountLast20Days() < 20) {
+                try {
+                    val prefs = ctx.getSharedPreferences("ecopulse_prefs", Context.MODE_PRIVATE)
+                    val savedLat = prefs.getFloat("saved_lat", 0f).toDouble()
+                    val savedLon = prefs.getFloat("saved_lon", 0f).toDouble()
+                    val lat = if (savedLat != 0.0) savedLat else 12.9716
+                    val lon = if (savedLon != 0.0) savedLon else 77.5946
+
+                    val aqUrl = String.format(
+                        Locale.US,
+                        "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.4f&longitude=%.4f&hourly=pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi&past_days=20&forecast_days=1&timezone=auto",
+                        lat, lon
+                    )
+                    val wxUrl = String.format(
+                        Locale.US,
+                        "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&hourly=temperature_2m,relative_humidity_2m&past_days=20&forecast_days=1&timezone=auto",
+                        lat, lon
+                    )
+
+                    val aqBody = httpClient.newCall(Request.Builder().url(aqUrl).get().build()).execute().use { r ->
+                        if (r.isSuccessful) r.body?.string() else null
+                    }
+                    val wxBody = try {
+                        httpClient.newCall(Request.Builder().url(wxUrl).get().build()).execute().use { r ->
+                            if (r.isSuccessful) r.body?.string() else null
+                        }
+                    } catch (_: Exception) {
+                        null
+                    }
+
+                    if (!aqBody.isNullOrBlank()) {
+                        val aqJson = JSONObject(aqBody).optJSONObject("hourly")
+                        val wxJson = if (!wxBody.isNullOrBlank()) JSONObject(wxBody).optJSONObject("hourly") else null
+                        val times = aqJson?.optJSONArray("time")
+                        if (times != null && times.length() > 0) {
+                            val pm25Arr = aqJson.optJSONArray("pm2_5")
+                            val pm10Arr = aqJson.optJSONArray("pm10")
+                            val coArr = aqJson.optJSONArray("carbon_monoxide")
+                            val no2Arr = aqJson.optJSONArray("nitrogen_dioxide")
+                            val so2Arr = aqJson.optJSONArray("sulphur_dioxide")
+                            val o3Arr = aqJson.optJSONArray("ozone")
+                            val usAqiArr = aqJson.optJSONArray("us_aqi")
+                            val tempArr = wxJson?.optJSONArray("temperature_2m")
+                            val humArr = wxJson?.optJSONArray("relative_humidity_2m")
+
+                            val omArray = JSONArray()
+                            val seenDates = HashSet<String>()
+                            for (i in (times.length() - 1) downTo 0) {
+                                if (omArray.length() >= 20) break
+                                val ts = times.optString(i, "")
+                                if (ts.length < 10) continue
+                                val dateKey = ts.substring(0, 10)
+                                if (seenDates.contains(dateKey)) continue
+
+                                val pm25 = pm25Arr?.optDouble(i, 0.0) ?: 0.0
+                                val pm10 = pm10Arr?.optDouble(i, 0.0) ?: 0.0
+                                val no2 = no2Arr?.optDouble(i, 0.0) ?: 0.0
+                                val so2 = so2Arr?.optDouble(i, 0.0) ?: 0.0
+                                val o3 = o3Arr?.optDouble(i, 0.0) ?: 0.0
+                                val coUg = coArr?.optDouble(i, 400.0) ?: 400.0
+                                val coPpm = max(0.1, (coUg / 1145.0))
+                                val usAqi = usAqiArr?.optDouble(i, 42.0) ?: 42.0
+                                if (pm25 == 0.0 && pm10 == 0.0 && usAqi == 0.0) continue
+
+                                seenDates.add(dateKey)
+                                val aqi = computeCpcbAqi(pm25, pm10, no2, coPpm, so2, o3, usAqi)
+                                val co2 = 405.0 + (coPpm * 25.0) + (no2 * 0.35) + (aqi * 0.2)
+                                val temp = tempArr?.optDouble(i, 26.0) ?: 26.0
+                                val hum = humArr?.optDouble(i, 62.0) ?: 62.0
+
+                                val obj = JSONObject().apply {
+                                    put("timestamp", ts)
+                                    put("co", String.format(Locale.US, "%.2f", coPpm).toDouble())
+                                    put("co2", String.format(Locale.US, "%.1f", co2).toDouble())
+                                    put("pm25", pm25)
+                                    put("temp", if (temp.isNaN()) 26.0 else temp)
+                                    put("hum", if (hum.isNaN()) 62.0 else hum)
+                                    put("aqi", aqi)
+                                    put("aqi_category", AqiHistoryDbHelper.styleForAqi(aqi).label)
+                                    put("latitude", lat)
+                                    put("longitude", lon)
+                                }
+                                omArray.put(obj)
+                            }
+                            if (omArray.length() > 0) {
+                                db.mergeRemoteHistory(omArray, skipIfDateExists = true)
+                                updated = true
+                            }
+                        }
+                    }
+                } catch (_: Exception) {
+                    // Offline: local DB continues serving
+                }
+            }
+
+            if (updated) {
+                handler.post {
+                    if (isAdded && view != null) {
+                        loadDatabaseAndRender()
+                    }
+                }
             }
         }.start()
+    }
+
+    private fun computeCpcbAqi(
+        pm25: Double,
+        pm10: Double,
+        no2: Double,
+        coPpm: Double,
+        so2: Double,
+        o3: Double,
+        fallbackAqi: Double
+    ): Int {
+        fun subIndex(v: Double, bps: List<DoubleArray>): Double {
+            if (v <= 0.0) return 0.0
+            for (bp in bps) {
+                if (v <= bp[1]) {
+                    return ((bp[3] - bp[2]) / (bp[1] - bp[0])) * (v - bp[0]) + bp[2]
+                }
+            }
+            return bps.last()[3]
+        }
+
+        val iPm25 = subIndex(
+            pm25,
+            listOf(
+                doubleArrayOf(0.0, 30.0, 0.0, 50.0),
+                doubleArrayOf(30.0, 60.0, 51.0, 100.0),
+                doubleArrayOf(60.0, 90.0, 101.0, 200.0),
+                doubleArrayOf(90.0, 120.0, 201.0, 300.0),
+                doubleArrayOf(120.0, 250.0, 301.0, 400.0),
+                doubleArrayOf(250.0, 500.0, 401.0, 500.0)
+            )
+        )
+        val iPm10 = subIndex(
+            pm10,
+            listOf(
+                doubleArrayOf(0.0, 50.0, 0.0, 50.0),
+                doubleArrayOf(50.0, 100.0, 51.0, 100.0),
+                doubleArrayOf(100.0, 250.0, 101.0, 200.0),
+                doubleArrayOf(250.0, 350.0, 201.0, 300.0),
+                doubleArrayOf(350.0, 430.0, 301.0, 400.0),
+                doubleArrayOf(430.0, 600.0, 401.0, 500.0)
+            )
+        )
+        val iNo2 = subIndex(
+            no2,
+            listOf(
+                doubleArrayOf(0.0, 40.0, 0.0, 50.0),
+                doubleArrayOf(40.0, 80.0, 51.0, 100.0),
+                doubleArrayOf(80.0, 180.0, 101.0, 200.0),
+                doubleArrayOf(180.0, 280.0, 201.0, 300.0),
+                doubleArrayOf(280.0, 400.0, 301.0, 400.0),
+                doubleArrayOf(400.0, 800.0, 401.0, 500.0)
+            )
+        )
+        val coMg = coPpm * 1.145
+        val iCo = subIndex(
+            coMg,
+            listOf(
+                doubleArrayOf(0.0, 1.0, 0.0, 50.0),
+                doubleArrayOf(1.0, 2.0, 51.0, 100.0),
+                doubleArrayOf(2.0, 10.0, 101.0, 200.0),
+                doubleArrayOf(10.0, 17.0, 201.0, 300.0),
+                doubleArrayOf(17.0, 34.0, 301.0, 400.0),
+                doubleArrayOf(34.0, 50.0, 401.0, 500.0)
+            )
+        )
+        val iSo2 = subIndex(
+            so2,
+            listOf(
+                doubleArrayOf(0.0, 40.0, 0.0, 50.0),
+                doubleArrayOf(40.0, 80.0, 51.0, 100.0),
+                doubleArrayOf(80.0, 380.0, 101.0, 200.0),
+                doubleArrayOf(380.0, 800.0, 201.0, 300.0)
+            )
+        )
+        val iO3 = subIndex(
+            o3,
+            listOf(
+                doubleArrayOf(0.0, 50.0, 0.0, 50.0),
+                doubleArrayOf(50.0, 100.0, 51.0, 100.0),
+                doubleArrayOf(100.0, 168.0, 101.0, 200.0),
+                doubleArrayOf(168.0, 208.0, 201.0, 300.0)
+            )
+        )
+        val best = maxOf(iPm25, iPm10, iNo2, iCo, iSo2, iO3)
+        return (if (best > 0.0) best else fallbackAqi).roundToInt().coerceAtLeast(1)
     }
 
     private fun bindSummaryCards(summary: AqiHistoryDbHelper.SummaryMetrics, days: Int) {
