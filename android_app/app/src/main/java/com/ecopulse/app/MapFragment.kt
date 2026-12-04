@@ -246,6 +246,15 @@ class MapFragment : Fragment() {
 
         if (localMatch != null) {
             flyToStation(localMatch)
+            executor.execute {
+                val live = fetchLiveStationData(
+                    localMatch.name, localMatch.exactPlace, localMatch.kannada,
+                    localMatch.lat, localMatch.lng, localMatch
+                )
+                mainHandler.post {
+                    if (isAdded) flyToStation(live)
+                }
+            }
             return
         }
 
@@ -270,24 +279,10 @@ class MapFragment : Fragment() {
                         val parts = first.getString("display_name").split(",")
                         val placeName = parts.take(2).joinToString(", ").trim()
 
-                        // Calculate realistic environmental estimate for searched spot
-                        val baseAqi = 45 + (Math.abs(lat * 100).toInt() % 35)
-                        val status = when {
-                            baseAqi <= 50 -> "Good"
-                            baseAqi <= 100 -> "Satisfactory"
-                            baseAqi <= 200 -> "Moderate"
-                            else -> "Poor"
-                        }
-                        val pm25 = (baseAqi * 0.35).toInt()
-                        val pm10 = (baseAqi * 0.42).toInt()
-                        val co2 = 412 + (baseAqi % 25)
-                        val no2 = 20 + (baseAqi % 12)
-                        val temp = 22
-                        val hum = 88
+                        val station = fetchLiveStationData(placeName, placeName, placeName, lat, lng)
 
                         mainHandler.post {
-                            val station = StationData(placeName, placeName, placeName, lat, lng, baseAqi, status, pm25, pm10, co2, no2, temp, hum)
-                            flyToStation(station)
+                            if (isAdded) flyToStation(station)
                         }
                         return@execute
                     }
@@ -315,6 +310,7 @@ class MapFragment : Fragment() {
             "Satisfactory" -> "🌱 Satisfactory"
             "Moderate" -> "🌤 Moderate"
             "Poor" -> "😷 Poor"
+            "Very Poor" -> "😷 Very Poor"
             else -> "⚠️ Severe"
         }
 
@@ -526,27 +522,169 @@ class MapFragment : Fragment() {
                 placeName = "Bengaluru, Karnataka"
             }
 
-            // Calculate live environmental values for this exact position
-            val baseAqi = 48 + (Math.abs((lat * 100).toInt()) % 22)
-            val status = when {
-                baseAqi <= 50 -> "Good"
-                baseAqi <= 100 -> "Satisfactory"
-                else -> "Moderate"
-            }
-            val pm25 = (baseAqi * 0.32).toInt()
-            val pm10 = (baseAqi * 0.40).toInt()
-            val co2 = 415 + (baseAqi % 18)
-            val no2 = 22 + (baseAqi % 8)
-            val temp = 21
-            val hum = 92
+            // Fetch real-time AQI and weather from Open-Meteo for this exact GPS position
+            val userStation = fetchLiveStationData(placeName, placeName, "ಬೆಂಗಳೂರು", lat, lng)
 
             mainHandler.post {
                 if (!isAdded) return@post
-                val userStation = StationData(placeName, placeName, "ಬೆಂಗಳೂರು", lat, lng, baseAqi, status, pm25, pm10, co2, no2, temp, hum)
                 flyToStation(userStation)
                 Toast.makeText(context, "Location: $placeName", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun fetchLiveStationData(
+        name: String,
+        exactPlace: String,
+        kannada: String,
+        lat: Double,
+        lng: Double,
+        fallback: StationData? = null
+    ): StationData {
+        var aqi = fallback?.aqi ?: 52
+        var status = fallback?.status ?: "Satisfactory"
+        var pm25 = fallback?.pm25 ?: 18
+        var pm10 = fallback?.pm10 ?: 30
+        var co2 = fallback?.co2 ?: 420
+        var no2 = fallback?.no2 ?: 22
+        var temp = fallback?.temp ?: 25
+        var hum = fallback?.hum ?: 65
+
+        try {
+            val aqUrl = String.format(
+                Locale.US,
+                "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.4f&longitude=%.4f&current=pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi&timezone=auto",
+                lat, lng
+            )
+            val aqConn = (URL(aqUrl).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 5000
+                readTimeout = 5000
+            }
+            if (aqConn.responseCode == 200) {
+                val aqBody = aqConn.inputStream.bufferedReader().use { it.readText() }
+                val cur = JSONObject(aqBody).optJSONObject("current")
+                if (cur != null) {
+                    val vPm25 = cur.optDouble("pm2_5", 18.0)
+                    val vPm10 = cur.optDouble("pm10", 30.0)
+                    val vCoUg = cur.optDouble("carbon_monoxide", 400.0)
+                    val vCoPpm = kotlin.math.max(0.1, vCoUg / 1145.0)
+                    val vNo2 = cur.optDouble("nitrogen_dioxide", 20.0)
+                    val vSo2 = cur.optDouble("sulphur_dioxide", 0.0)
+                    val vO3 = cur.optDouble("ozone", 0.0)
+                    val vUsAqi = cur.optDouble("us_aqi", 52.0)
+
+                    aqi = computeCpcbAqi(vPm25, vPm10, vNo2, vCoPpm, vSo2, vO3, vUsAqi)
+                    status = when {
+                        aqi <= 50 -> "Good"
+                        aqi <= 100 -> "Satisfactory"
+                        aqi <= 200 -> "Moderate"
+                        aqi <= 300 -> "Poor"
+                        aqi <= 400 -> "Very Poor"
+                        else -> "Severe"
+                    }
+                    pm25 = kotlin.math.round(vPm25).toInt()
+                    pm10 = kotlin.math.round(vPm10).toInt()
+                    no2 = kotlin.math.round(vNo2).toInt()
+                    co2 = kotlin.math.round(405.0 + (vCoPpm * 25.0) + (vNo2 * 0.35) + (aqi * 0.2)).toInt()
+                }
+            }
+        } catch (_: Exception) {
+            // Keep fallback values
+        }
+
+        try {
+            val wxUrl = String.format(
+                Locale.US,
+                "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m&timezone=auto",
+                lat, lng
+            )
+            val wxConn = (URL(wxUrl).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 4000
+                readTimeout = 4000
+            }
+            if (wxConn.responseCode == 200) {
+                val wxBody = wxConn.inputStream.bufferedReader().use { it.readText() }
+                val cur = JSONObject(wxBody).optJSONObject("current")
+                if (cur != null) {
+                    val vTemp = cur.optDouble("temperature_2m", temp.toDouble())
+                    val vHum = cur.optDouble("relative_humidity_2m", hum.toDouble())
+                    if (!vTemp.isNaN()) temp = kotlin.math.round(vTemp).toInt()
+                    if (!vHum.isNaN()) hum = kotlin.math.round(vHum).toInt()
+                }
+            }
+        } catch (_: Exception) {
+            // Keep fallback weather
+        }
+
+        return StationData(name, exactPlace, kannada, lat, lng, aqi, status, pm25, pm10, co2, no2, temp, hum)
+    }
+
+    private fun computeCpcbAqi(
+        pm25: Double,
+        pm10: Double,
+        no2: Double,
+        coPpm: Double,
+        so2: Double,
+        o3: Double,
+        fallbackAqi: Double
+    ): Int {
+        fun subIndex(v: Double, bps: List<DoubleArray>): Double {
+            if (v <= 0.0) return 0.0
+            for (bp in bps) {
+                if (v <= bp[1]) {
+                    return ((bp[3] - bp[2]) / (bp[1] - bp[0])) * (v - bp[0]) + bp[2]
+                }
+            }
+            return bps.last()[3]
+        }
+
+        val iPm25 = subIndex(pm25, listOf(
+            doubleArrayOf(0.0, 30.0, 0.0, 50.0),
+            doubleArrayOf(30.0, 60.0, 51.0, 100.0),
+            doubleArrayOf(60.0, 90.0, 101.0, 200.0),
+            doubleArrayOf(90.0, 120.0, 201.0, 300.0),
+            doubleArrayOf(120.0, 250.0, 301.0, 400.0),
+            doubleArrayOf(250.0, 500.0, 401.0, 500.0)
+        ))
+        val iPm10 = subIndex(pm10, listOf(
+            doubleArrayOf(0.0, 50.0, 0.0, 50.0),
+            doubleArrayOf(50.0, 100.0, 51.0, 100.0),
+            doubleArrayOf(100.0, 250.0, 101.0, 200.0),
+            doubleArrayOf(250.0, 350.0, 201.0, 300.0),
+            doubleArrayOf(350.0, 430.0, 301.0, 400.0),
+            doubleArrayOf(430.0, 600.0, 401.0, 500.0)
+        ))
+        val iNo2 = subIndex(no2, listOf(
+            doubleArrayOf(0.0, 40.0, 0.0, 50.0),
+            doubleArrayOf(40.0, 80.0, 51.0, 100.0),
+            doubleArrayOf(80.0, 180.0, 101.0, 200.0),
+            doubleArrayOf(180.0, 280.0, 201.0, 300.0),
+            doubleArrayOf(280.0, 400.0, 301.0, 400.0),
+            doubleArrayOf(400.0, 800.0, 401.0, 500.0)
+        ))
+        val coMg = coPpm * 1.145
+        val iCo = subIndex(coMg, listOf(
+            doubleArrayOf(0.0, 1.0, 0.0, 50.0),
+            doubleArrayOf(1.0, 2.0, 51.0, 100.0),
+            doubleArrayOf(2.0, 10.0, 101.0, 200.0),
+            doubleArrayOf(10.0, 17.0, 201.0, 300.0),
+            doubleArrayOf(17.0, 34.0, 301.0, 400.0),
+            doubleArrayOf(34.0, 50.0, 401.0, 500.0)
+        ))
+        val iSo2 = subIndex(so2, listOf(
+            doubleArrayOf(0.0, 40.0, 0.0, 50.0),
+            doubleArrayOf(40.0, 80.0, 51.0, 100.0),
+            doubleArrayOf(80.0, 380.0, 101.0, 200.0),
+            doubleArrayOf(380.0, 800.0, 201.0, 300.0)
+        ))
+        val iO3 = subIndex(o3, listOf(
+            doubleArrayOf(0.0, 50.0, 0.0, 50.0),
+            doubleArrayOf(50.0, 100.0, 51.0, 100.0),
+            doubleArrayOf(100.0, 168.0, 101.0, 200.0),
+            doubleArrayOf(168.0, 208.0, 201.0, 300.0)
+        ))
+        val best = maxOf(iPm25, iPm10, iNo2, iCo, iSo2, iO3)
+        return kotlin.math.round(if (best > 0.0) best else fallbackAqi).toInt().coerceAtLeast(1)
     }
 
     private fun hideKeyboard() {
@@ -564,6 +702,18 @@ class MapFragment : Fragment() {
             mainHandler.post {
                 val station = StationData(name, exactPlace, "", 0.0, 0.0, aqi, status, pm25, pm10, co2, no2, temp, hum)
                 updateBottomCard(station)
+            }
+            val matched = bangaloreStations.firstOrNull { it.name.equals(name, ignoreCase = true) }
+            if (matched != null) {
+                executor.execute {
+                    val live = fetchLiveStationData(matched.name, matched.exactPlace, matched.kannada, matched.lat, matched.lng, matched)
+                    mainHandler.post {
+                        if (isAdded) {
+                            updateBottomCard(live)
+                            webviewMap.evaluateJavascript("document.getElementById('calloutAqi').innerText = ${live.aqi}; document.getElementById('calloutStatus').innerText = '${escapeJs(live.status)}';", null)
+                        }
+                    }
+                }
             }
         }
     }
