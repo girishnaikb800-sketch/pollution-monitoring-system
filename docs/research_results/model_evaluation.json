@@ -1,0 +1,170 @@
+{
+  "audit": {
+    "raw_rows": 5481,
+    "raw_cols": 19,
+    "date_min": "2020-01-01",
+    "date_max": "2024-12-31",
+    "locations": {
+      "Bengaluru": 1827,
+      "Davangere": 1827,
+      "Mysore": 1827
+    },
+    "missing_values_total": 0,
+    "exact_duplicate_rows": 0,
+    "duplicate_dates_across_cities": 3654,
+    "dedup_unique_date_rows": 1827,
+    "clean_rows_after_lag7": 1820
+  },
+  "split": {
+    "train_samples": 1456,
+    "test_samples": 364,
+    "train_date_range": "2020-01-08 to 2024-01-02",
+    "test_date_range": "2024-01-03 to 2024-12-31"
+  },
+  "train_metrics": {
+    "r2": 0.9503,
+    "mae": 2.8501,
+    "mse": 14.3046,
+    "rmse": 3.7821,
+    "mape_pct": 8.2008,
+    "explained_variance": 0.9503
+  },
+  "test_metrics": {
+    "r2": 0.5158,
+    "mae": 7.9507,
+    "mse": 136.779,
+    "rmse": 11.6953,
+    "mape_pct": 26.612,
+    "explained_variance": 0.5226
+  },
+  "residual_stats": {
+    "mean": -1.3885,
+    "std": 11.6125,
+    "median": -1.5674,
+    "min": -38.381,
+    "max": 60.4297,
+    "q25": -6.7441,
+    "q75": 2.0443,
+    "within_5_aqi_pct": 50.0,
+    "within_10_aqi_pct": 70.05,
+    "within_15_aqi_pct": 82.69
+  },
+  "time_series_cv": {
+    "n_splits": 5,
+    "mean_r2": 0.6206,
+    "std_r2": 0.0744,
+    "mean_mae": 7.371,
+    "std_mae": 0.5722,
+    "mean_rmse": 9.9803,
+    "std_rmse": 0.9822,
+    "folds": [
+      {
+        "r2": 0.6993,
+        "mae": 6.9409,
+        "mse": 83.3321,
+        "rmse": 9.1286,
+        "mape_pct": 17.7497,
+        "explained_variance": 0.7017,
+        "fold": 1,
+        "train_size": 305,
+        "val_size": 303
+      },
+      {
+        "r2": 0.7177,
+        "mae": 6.6658,
+        "mse": 73.4517,
+        "rmse": 8.5704,
+        "mape_pct": 16.1901,
+        "explained_variance": 0.7186,
+        "fold": 2,
+        "train_size": 608,
+        "val_size": 303
+      },
+      {
+        "r2": 0.5329,
+        "mae": 8.2131,
+        "mse": 121.0618,
+        "rmse": 11.0028,
+        "mape_pct": 26.8921,
+        "explained_variance": 0.5356,
+        "fold": 3,
+        "train_size": 911,
+        "val_size": 303
+      },
+      {
+        "r2": 0.5614,
+        "mae": 7.8361,
+        "mse": 104.3321,
+        "rmse": 10.2143,
+        "mape_pct": 31.2711,
+        "explained_variance": 0.628,
+        "fold": 4,
+        "train_size": 1214,
+        "val_size": 303
+      },
+      {
+        "r2": 0.5915,
+        "mae": 7.1992,
+        "mse": 120.6818,
+        "rmse": 10.9855,
+        "mape_pct": 23.3726,
+        "explained_variance": 0.5918,
+        "fold": 5,
+        "train_size": 1517,
+        "val_size": 303
+      }
+    ]
+  },
+  "top_features": [
+    {
+      "feature": "pm10_lag1",
+      "importance": 0.2711536136286514,
+      "importance_pct": 27.12
+    },
+    {
+      "feature": "pm25_lag1",
+      "importance": 0.2700237261952245,
+      "importance_pct": 27.0
+    },
+    {
+      "feature": "aqi_lag1",
+      "importance": 0.17784700981543014,
+      "importance_pct": 17.78
+    },
+    {
+      "feature": "no2_lag1",
+      "importance": 0.03338815957001328,
+      "importance_pct": 3.34
+    },
+    {
+      "feature": "aqi_lag3",
+      "importance": 0.031723092050030176,
+      "importance_pct": 3.17
+    },
+    {
+      "feature": "temp_lag1",
+      "importance": 0.03150739881873271,
+      "importance_pct": 3.15
+    },
+    {
+      "feature": "aqi_roll7",
+      "importance": 0.026328928522168015,
+      "importance_pct": 2.63
+    },
+    {
+      "feature": "day_of_year",
+      "importance": 0.025480224092426562,
+      "importance_pct": 2.55
+    },
+    {
+      "feature": "aqi_lag7",
+      "importance": 0.022930098482243956,
+      "importance_pct": 2.29
+    },
+    {
+      "feature": "co2_lag1",
+      "importance": 0.021126862946657592,
+      "importance_pct": 2.11
+    }
+  ]
+}
